@@ -122,3 +122,44 @@
 - Next repository action, when requested: check remote contents, preserve any existing history,
   perform fresh verification/secret checks, make the first push to main, then use development.
   VPS setup, reboot-safe secret injection and native Telegram term-expansion acceptance remain open.
+
+### Policy alignment and repository status — 2026-12-10
+
+- Read the updated shadowBrain policy router and relevant foundation, security/data, verification
+  and operations rules. Used documentation/ADR and Git guidance; preserved existing document names.
+- Owner's initial commit `e52f4c4c67799134f606cb6532a29715c3fc474a` is present on local main,
+  origin/main and live GitHub main. A read-only remote-head query confirmed no development head;
+  created local development for subsequent agent work. No new commit, push or merge in this task.
+- Added docs/pending.md as the sole priority queue with statuses, acceptance and next actions.
+  Linked it from AGENTS/README; made plan.md a milestone overview, retained docs/CHANGELOG.md,
+  and recorded the existing runtime choice in docs/decisions/0001-single-owner-runtime.md.
+  CLAUDE.md imports the same project agreement. Updated configuration/privacy notes, actual
+  versus intended environments, release acceptance, completed onboarding and state-migration caveat.
+- Fresh verification on Windows/Python 3.14.0: 68 tests with warnings treated as errors, offline
+  smoke and warning-strict compilation pass. Evidence: docs/artifacts/status-2026-12-10-tests.txt
+  and status-2026-12-10-demo.txt. Smoke uses fictional cards, real isolated SQLite and fake Telegram;
+  it verifies 3+2 delivery, duplicate suppression and replacement votes without network/credentials.
+- Application code, live bot state and systemd templates unchanged. Live source preview, native
+  term expansion, CI execution, Linux compatibility, VPS access, backup/restore and deployment
+  were not performed. Those outstanding checks are recorded in the canonical queue.
+- Documentation verification: 34 local links and the CLAUDE.md import resolve; final diff
+  whitespace check passes. Updated the shadowBrain handoff and today's linked capture.
+- Next: review a new card's term notes, then add minimal CI and prepare the intended VPS with
+  recoverable preferences and a resolved reboot-secret strategy before unattended daily delivery.
+
+### Native card acceptance and CI — 2026-12-10
+
+- User authorized working through the unfinished queue. Checked existing owner binding without
+  printing identifiers/secrets; five saved votes existed. No local listener was running.
+- Started one temporary listener and ran the normal digest: collected 122 public items with
+  zero source warnings, then sent five new cards with the normal durable no-repeat mechanism.
+  Owner explicitly confirmed useful main explanations, readable expandable definitions and
+  Saved feedback for a like/dislike tap. Task 1 is complete by native-client owner acceptance.
+- Added .github/workflows/ci.yml for development/main pushes and main pull requests: four jobs
+  cover Linux/Windows and Python 3.11/3.14. Existing regression tests, offline smoke and compilation
+  use warnings-as-errors, no bot credentials and no live sends. Official MIT actions use verified
+  v7 commit pins, contents-read permission and no persisted checkout credentials.
+- Local checks pass: 68 tests, offline smoke and compilation; evidence in docs/artifacts/
+  ci-2026-12-10-tests.txt and ci-2026-12-10-demo.txt. Hosted execution remains to verify after push.
+  Main is currently unprotected; owner must review checks before merging. No automatic merge or
+  branch-protection change is implied. VPS details requested before host operations.

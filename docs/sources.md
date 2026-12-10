@@ -80,3 +80,7 @@ would be needed for reliable translation and simpler paraphrasing of technical d
 - [systemd calendar expressions](https://www.freedesktop.org/software/systemd/man/latest/systemd.time.html).
 - [systemd timer persistence](https://www.freedesktop.org/software/systemd/man/latest/systemd.timer.html).
 - [systemctl environment import](https://www.freedesktop.org/software/systemd/man/latest/systemctl.html).
+- [GitHub Actions workflow syntax](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax).
+- [Official checkout action](https://github.com/actions/checkout) and
+  [setup-python action](https://github.com/actions/setup-python): MIT-licensed CI actions,
+  v7 commit pins verified against official tag refs on 2026-12-10. No runtime package added.

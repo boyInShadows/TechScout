@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+- Added credential-free GitHub CI for regression tests, offline smoke and compilation on Linux
+  and Windows/Python 3.11 and 3.14; actions are pinned and repository permissions are read-only.
+- Owner accepted the updated Telegram cards: useful descriptions, expandable definitions and
+  saved like/dislike feedback all work in the native client (2026-12-10).
+
+- Aligned project documentation with accepted shadowBrain policy: one priority queue in
+  `docs/pending.md`, linked agent instructions, milestone status, runtime decision and explicit
+  local-versus-VPS acceptance. Existing changelog filename is preserved.
+
 - Kept technical descriptions and added expandable definitions for recognized unfamiliar terms.
 
 - Fixed chopped descriptions from Markdown bullet points wrapped over multiple lines.
@@ -15,3 +24,8 @@
 - Initial personal tech digest: five short cards, three tailored and two discovery picks.
 - GitHub/Show HN collectors, durable owner-only feedback, and duplicate-safe daily delivery.
 - Offline smoke/tests, beginner setup, and 09:00 Tehran systemd templates; no deployed release.
+
+## Repository checkpoint — 2026-12-10
+
+- Owner's initial push `e52f4c4` is confirmed on GitHub `main`. Subsequent agent work uses
+  `development`; the owner merges into `main`. This is a repository checkpoint, not a release.

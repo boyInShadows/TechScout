@@ -8,7 +8,11 @@ Keep the server's clock synchronized and confirm outgoing access to Telegram, Gi
 ## Copy and check the project
 
 After choosing the correct server/account, copy this project to `~/techScout`. Do not copy `.git`,
-local `data/`, logs, or any secret. No GitHub publication is required. Then, on the VPS:
+local `data/`, logs, or any secret as part of this source copy. Preserve the existing local state:
+votes and delivery history need a separate consistent backup, isolated restore check and deliberate
+migration before starting the VPS listener (see [pending tasks](pending.md)). Starting with an empty
+database loses those preferences and no-repeat history. No GitHub publication is required.
+Then, on the VPS:
 
 ```bash
 cd ~/techScout

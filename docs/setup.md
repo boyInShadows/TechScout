@@ -1,6 +1,8 @@
 # Your first Telegram bot
 
-These are instructions for you to follow; no Telegram account or VPS has been changed yet.
+Reusable setup instructions for a new installation. The owner has already completed local bot
+setup and confirmed the first digest and votes; do not repeat token creation or reset saved state.
+Unfinished work is tracked in [pending.md](pending.md); VPS setup remains unverified.
 
 ## 1. Create its Telegram identity
 

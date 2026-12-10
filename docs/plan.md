@@ -1,12 +1,17 @@
-# Implementation plan
+# Implementation milestones
 
-1. Selection and persistence: article normalization, seeded interests, vote learning, 3+2 picks,
-   daily plans and duplicate protection. Verify ranking and SQLite tests.
-2. Sources: GitHub search and RSS parsing, bounded HTTPS, partial outages, honest age/pricing.
-   Verify fixtures and real read-only preview.
-3. Telegram: owner-only commands/votes, polling cursor, durable delivery states, safe errors.
-   Verify fake-provider integration and failure/restart tests.
-4. Beginner setup and systemd timer/listener templates. Verify full suite, offline demo, compile,
-   real source preview, and source/secret review; record exact limits in docs/task-log.md.
+Current checkpoint: 2026-12-10. [pending.md](pending.md) is the authoritative priority queue;
+this page summarizes milestones rather than maintaining a second task list.
 
-No remote publication, deployment, paid service registration, or token creation in this phase.
+| Milestone | State | Evidence / remaining acceptance |
+| --- | --- | --- |
+| Selection and persistence | Implemented | Topic/keyword learning, 3+2 picks, reversible votes and durable duplicate protection; isolated SQLite tests. |
+| Public sources and descriptions | Accepted locally | GitHub, Show HN RSS/API fallback, selected documentation enrichment and bounded term notes; owner confirmed useful explanations, native expansion and voting on 2026-12-10. |
+| Telegram commands and delivery | Working locally | Owner confirmed welcome, digest and votes; automated provider tests cover authorization, failures and restart behavior. |
+| Setup and deployment templates | Written, host unverified | Beginner setup and systemd listener/timer runbook exist; intended Linux VPS not accessed. |
+| Repository bootstrap | Done | Owner's first commit `e52f4c4` confirmed on GitHub `main`; subsequent agent work uses `development`. |
+| Automated CI and unattended operation | Pending | CI, VPS prerequisites, reboot-safe secrets, state migration/restore and real 09:00 delivery remain in the queue. |
+
+Fresh local verification: 68 tests with warnings treated as errors, offline smoke and compilation
+passed on Windows/Python 3.14.0. See [task log](task-log.md) for exact evidence and limits.
+No deployed release or release tag is established by the first GitHub push.

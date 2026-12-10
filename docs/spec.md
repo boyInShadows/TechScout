@@ -76,5 +76,41 @@ collect real public sources but send nothing. No live Telegram/VPS acceptance wi
 
 An ambiguous send must stop instead of automatically duplicating messages. Five items require
 five eligible unseen candidates; report a shortage rather than padding with old deliveries.
-Assume a Linux VPS with Python 3.11+ and systemd; verify before deployment. No credentials supplied.
+Assume a Linux VPS with Python 3.11+ and systemd; verify before deployment. Local bot setup was
+completed privately by the owner; VPS access/account prerequisites remain unverified.
 User-manager environment is memory-only: secrets must be reinjected after VPS reboot.
+
+The local implementation milestone has passed automated checks and owner-reported digest/vote
+acceptance. First-release operation is done only after native term-note review, CI checks, a
+recoverable state backup, and actual VPS delivery at 09:00 with the PC off, including restart/reboot
+recovery and no duplicate deliveries. Record observed evidence and remaining limits in the task log.
+See [pending.md](pending.md) for priority, next actions and dependencies; Reddit/X remain deferred.
+
+## Architecture and supported environments
+
+Public sources produce candidates; ranking uses saved topic/keyword weights to choose 3+2 cards.
+Selected documentation enriches their descriptions; local glossary notes explain recognized terms.
+SQLite records the daily plan and delivery state before Telegram sends. The separate polling listener
+validates owner callbacks, updates votes and persists its cursor. Details: [runtime decision](decisions/0001-single-owner-runtime.md).
+
+Windows/Python 3.14.0: 68 tests, offline smoke and compilation verified 2026-12-10. Python 3.11+
+is the intended minimum; other versions and the actual Linux/systemd host await compatibility checks.
+There are no runtime dependencies to install or lock; run directly from the source checkout.
+
+## Configuration and personal data
+
+| Environment variable | Purpose | Default / handling |
+| --- | --- | --- |
+| `TELEGRAM_BOT_TOKEN` | Authenticate live Telegram commands | Required for live bot operations; no default. Windows user env locally; memory-only user-manager env in current VPS guide. Never record the value. |
+| `TECHSCOUT_OWNER_ID` | Bind live operations to the owner | Positive Telegram numeric user ID, not a phone number; no default. |
+| `TECHSCOUT_DB` | SQLite state location | `data/techscout.sqlite3`; `--db` can override. VPS units use the state path documented in the runbook. |
+
+SQLite stores owner/chat identity, votes, topic/keyword preferences, selected source metadata,
+poll cursor and delivery history so feedback persists and URLs are not resent. It contains no bot
+token. State remains on the local machine/intended VPS; access should be restricted to the service
+owner and privileged administrators (actual host permissions await verification). Do not upload it
+or its backups to GitHub or the vault. Collection
+contacts public sources; live delivery sends selected cards to Telegram. See [sources](sources.md).
+Stop processes before state backup or deletion. Deleting state loses learned preferences and can
+allow repeats; retirement/token revocation steps are in [VPS operations](vps.md#updates-backup-and-stopping).
+The owner handles main merges and hosting decisions; agents maintain code/docs when requested.

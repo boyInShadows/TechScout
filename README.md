@@ -6,6 +6,10 @@ Three follow your interests; two explore something different. Tap 👍 or 👎 t
 Starts with websites, AI tools, automation, and mobile apps. Discovery also includes hardware,
 security, developer tools, and databases. Mostly GitHub projects, plus Show HN discoveries.
 
+**Current status:** the local bot, first digest and voting work (owner confirmed). Automatic
+09:00 delivery while the PC is off still needs VPS setup and acceptance. See the
+[pending tasks](docs/pending.md) and [changelog](docs/CHANGELOG.md).
+
 ## Try it without a bot
 
 Python 3.11 or newer is required. There is nothing to install.
@@ -64,9 +68,15 @@ python -m techscout demo
 python -m compileall -q techscout tests
 ```
 
+[GitHub CI](.github/workflows/ci.yml) runs these checks with warnings treated as errors on Linux
+and Windows using Python 3.11 and 3.14, for pushes to development/main and pull requests to main.
+It uses fictional smoke data and isolated SQLite databases, without bot credentials or live sends.
+The owner reviews CI results before merging development into main; CI never deploys the bot.
+
 Application: `techscout/` · Tests: `tests/` · Docs: `docs/` · Deployment templates: `deploy/`.
 SQLite state is kept in ignored `data/` by default. Keep it when updating: it contains your votes
 and delivery history. Never upload tokens, state, or private logs to GitHub.
 
-[Specification](docs/spec.md) · [Plan](docs/plan.md) · [Task log](docs/task-log.md) ·
+[Specification](docs/spec.md) · [Milestones](docs/plan.md) · [Task log](docs/task-log.md) ·
+[Runtime decision](docs/decisions/0001-single-owner-runtime.md) ·
 [Source access and limitations](docs/sources.md).
