@@ -186,6 +186,7 @@ class BotTests(unittest.TestCase):
         payload = request.call_args.kwargs["payload"]
         self.assertEqual(payload, {"chat_id": 123, "message_id": 101, "reply_markup": markup})
 
+    @patch.dict("os.environ", {"TECHSCOUT_CHANNEL": ""})
     def test_start_replies_only_to_owner_in_private_chat(self):
         for user, chat, kind in ((999, 999, "private"), (123, -1, "group")):
             handle_update({"message": {"from": {"id": user}, "chat": {"id": chat, "type": kind},

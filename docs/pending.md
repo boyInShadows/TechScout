@@ -9,9 +9,9 @@ Checkpoint: 2026-12-10. This is the single current queue; statuses are **pending
   and add expandable local term notes. Daily target remains five English cards, 3 matched + 2 discovery.
 - Repository: owner pushed `e52f4c4` to GitHub `main`; verified remotely today. Subsequent work
   uses `development`; see the task log for commit/push verification. Owner merges into main.
-- Fresh channel-feature checks: 88 tests, offline smoke and compilation pass on Windows/Python
-  3.14.0. [Test evidence](artifacts/channel-tests.txt) and
-  [smoke evidence](artifacts/channel-demo.txt) are local ignored artifacts.
+- Fresh welcome-feature checks: 95 tests, offline smoke and compilation pass on Windows/Python
+  3.14.0. [Test evidence](artifacts/welcome-tests.txt) and
+  [smoke evidence](artifacts/welcome-demo.txt) are local ignored artifacts.
 - Native Telegram acceptance passed by owner confirmation today. Development commit `db8e141`
   is pushed; [CI run 1](https://github.com/boyInShadows/TechScout/actions/runs/48578499316)
   passed all four Linux/Windows, Python 3.11/3.14 jobs. Main remains owner-controlled.
@@ -48,7 +48,29 @@ Checkpoint: 2026-12-10. This is the single current queue; statuses are **pending
 | Neutral feedback | done | Clears an earlier like/dislike without affecting other ratings or allowing repeats; old database reopen and native confirmation pass. Updated existing posts and future keyboards. |
 | Independent channel publisher implementation | done | Permission check/preview/digest commands, separate public state and channel binding, private-feedback isolation, 88 regression tests and offline smoke; live permission/preview verified. Actual publication remains pending above. |
 
-Optional proposals are in [ideas.md](ideas.md); they are not additional required work.
+## Approved improvement sequence
+
+Owner requested these one by one. [ideas.md](ideas.md) describes the scope; this is the only
+status queue. Existing publication and VPS holds remain in force.
+
+| ID / improvement | Status | Acceptance / next action |
+| --- | --- | --- |
+| I01 Public welcome and guide | in progress | Guest start/help/archive opens the channel without profiles or private access; offline guide and permission-checked explicit pin command pass. Confirm native welcome; guide publication/pinning awaits task 6. |
+| I02 Selected backfill | pending | Preview chosen old public discoveries without exposing conversations/votes; next prepare a reviewable selection. Publishing waits for task 6. |
+| I03 Topic hashtags/index | pending | Stable searchable tags and useful archive navigation; next define the small topic mapping. |
+| I04 Owner chat controls | pending | Owner-only preview/publish/pause/status, unauthorized requests rejected; next define commands and approval behavior. |
+| I05 Bookmarks | pending | Save/list/remove finds without affecting ratings; next design owner bookmarks before subscriber expansion. |
+| I06 Search/latest | pending | Find archived discoveries and correct channel links; next define bounded search/results. |
+| I07 Filters | pending | Topic/source/platform choices change future private picks safely; next define settings/reset behavior. |
+| I08 Weekly best-of | pending | Reviewed short recap without noise; next choose owner selection versus popularity and preview. No recurring job yet. |
+| I09 Major releases | pending | Meaningful updates can revisit a project without ordinary repeats; next define release identity/evidence. |
+| I10 Clearer cards | pending | Purpose, supported example and honest cost/platform labels; next reproduce weak examples before changing extraction. |
+| I11 More sources | pending | Permitted free sources with outage handling; next select source feeds. Reddit/X access remains unresolved. |
+| I12 Community stats | pending | Aggregate popularity stays separate from personal taste; next define available anonymous metrics. |
+| I13 Subscriber profiles | pending | Separate preferences, onboarding/settings/unsubscribe and privacy; next clarify minimum multi-user scope before data changes. |
+| I14 Quiet batches | pending | One intended notification per batch with safe restart behavior; next specify first-post/resume behavior. |
+| I15 Health reports | pending | Useful last-run/failure information without secrets; next add owner status using existing state. |
+| I16 Corrections/moderation | pending | Explicit edit/pin actions on known posts; next define owner controls. Discussion moderation only if a discussion is added. |
 
 Completion requires the [specification's acceptance conditions](spec.md#acceptance-and-tests),
 not just code or a GitHub push. See [VPS runbook](vps.md) for the current operational limitations.

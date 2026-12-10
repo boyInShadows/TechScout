@@ -12,6 +12,31 @@ source explanations and term notes. Channel reactions do not change private reco
 
 ## Configuration and commands
 
+Visitors can send `/start`, `/help` or `/archive` in a private bot chat to get the shared
+archive link. The owner can use `/archive` to see the same public welcome. This requires
+`TECHSCOUT_CHANNEL` to be a public @username; numeric-only configuration does not invent a URL.
+Guest requests do not create profiles or votes; personal commands and ratings stay owner-only.
+The listener must be running to reply.
+
+Preview the proposed pinned guide without credentials, network or state changes:
+
+```powershell
+python -m techscout guide-preview
+```
+
+The guide describes the planned schedule honestly and distinguishes community reactions from
+private preferences. Review its preparation/schedule wording before eventual publication.
+After the owner resumes publishing and the reviewed guide exists in the channel, its positive
+message ID can be pinned explicitly (this command does not create a post):
+
+```powershell
+python -m techscout channel-pin-guide 77
+```
+
+Replace 77 with the actual guide message ID. The bot checks Post/Edit Messages permission and
+pins only that chosen post, without notifications or unpinning others. No live pin has been
+performed; the existing publication hold still applies.
+
 Set `TECHSCOUT_CHANNEL` to the public @username or negative numeric channel ID. It is not a
 secret. Windows setup uses the existing token/owner ID in user environment variables; never
 copy a token into a channel post or configuration file.
@@ -32,7 +57,8 @@ python -m techscout channel-digest
 `channel-check` verifies channel type, bot identity and current permission to post; it does not
 open a state database or publish. `channel-preview` caches public candidates and prints the shared
 selection, reserving/sending nothing; it needs no bot token and does not check live permissions.
-The bot needs channel **Post Messages** permission. Pin/edit/delete automation is not implemented.
+The bot needs channel **Post Messages** permission; explicit pinning also requires **Edit Messages**.
+Automatic publishing/pinning, editing and deletion are not enabled.
 
 `TECHSCOUT_CHANNEL_DB` or `--channel-db` selects public state (default `data/channel.sqlite3`).
 `TECHSCOUT_DB` / `--db` remains the private bot database. Both files must be separate. Channel

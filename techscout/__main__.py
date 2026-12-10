@@ -19,6 +19,7 @@ from .model import tehran_day
 from .network import RemoteError
 from .sources import collect
 from .store import Store
+from .welcome import channel_guide
 
 
 def get_owner():
@@ -74,8 +75,11 @@ def main(argv=None):
         "channel-check": "Check channel posting permission; send nothing",
         "channel-preview": "Preview the independent shared feed; send nothing",
         "channel-digest": "Publish today's five shared channel cards",
+        "guide-preview": "Print the proposed pinned guide; no network or publication",
     }.items():
         commands.add_parser(name, help=description)
+    pin = commands.add_parser("channel-pin-guide", help="Pin an explicitly selected existing guide post")
+    pin.add_argument("message_id", type=int, help="ID of the reviewed guide already posted in the channel")
     resolve = commands.add_parser("resolve", help="Manually resolve an uncertain delivery")
     resolve.add_argument("day", type=date.fromisoformat)
     resolve.add_argument("slot", type=int, choices=range(1, 6))
@@ -83,6 +87,9 @@ def main(argv=None):
                          help="Inspect Telegram first; retry can duplicate an already delivered card")
     args = parser.parse_args(argv)
     try:
+        if args.command == "guide-preview":
+            print(channel_guide())
+            return 0
         if args.command == "demo":
             run_demo()
             return 0

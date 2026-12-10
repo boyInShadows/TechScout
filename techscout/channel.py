@@ -23,7 +23,7 @@ def channel_target(value):
     raise ValueError("Set TECHSCOUT_CHANNEL to @channel_username or a negative channel ID")
 
 
-def check_channel(telegram, target):
+def check_channel(telegram, target, *, require_edit=False):
     target = channel_target(str(target))
     bot = telegram.call("getMe")
     if (not isinstance(bot, dict) or type(bot.get("id")) is not int
@@ -41,6 +41,8 @@ def check_channel(telegram, target):
             or not isinstance(member.get("user"), dict)
             or type(member["user"].get("id")) is not int or member["user"]["id"] != bot["id"]):
         raise ValueError("Make this bot a channel administrator with permission to post messages")
+    if require_edit and member.get("can_edit_messages") is not True:
+        raise ValueError("The bot needs channel Edit Messages permission to pin the guide")
     return chat["id"]
 
 
@@ -48,9 +50,18 @@ def run_channel(args, telegram=None, owner=None):
     target = channel_target(args.channel)
     channel_id = None
     if args.command != "channel-preview":
-        channel_id = check_channel(telegram, target)
+        if args.command == "channel-pin-guide" and args.message_id <= 0:
+            raise ValueError("Choose a positive message ID for the reviewed guide")
+        channel_id = check_channel(telegram, target, require_edit=args.command == "channel-pin-guide")
         if args.command == "channel-check":
             print(f"Posting allowed in {target}; permission check only, nothing sent.")
+            return 0
+        if args.command == "channel-pin-guide":
+            result = telegram.call("pinChatMessage", chat_id=channel_id,
+                                   message_id=args.message_id, disable_notification=True)
+            if result is not True:
+                raise ValueError("Telegram did not confirm the guide pin; inspect the channel")
+            print("Selected guide pinned; no messages published.")
             return 0
     if args.channel_db != ":memory:" and args.db != ":memory:":
         public, private = Path(args.channel_db).resolve(), Path(args.db).resolve()

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added public private-chat welcome/archive links while keeping personal votes owner-only.
+- Added no-send guide preview and explicit pinning of an existing reviewed guide message, with
+  channel permission checks. Publication/pinning remains held; no public post created.
 - Added an independent shared-channel publisher with permission checks, no-send preview, public
   state/destination guards and existing durable no-repeat delivery. Private preferences remain
   separate; channel cards use core/discovery labels and native community reactions.

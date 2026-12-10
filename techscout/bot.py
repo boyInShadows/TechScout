@@ -2,6 +2,7 @@
 
 import html
 import json
+import os
 import re
 import time
 from datetime import datetime, timezone
@@ -10,6 +11,7 @@ from .descriptions import excerpt, is_setup_note, prepare_digest
 from .glossary import term_notes
 from .model import Article, tehran_day
 from .network import RemoteError, request
+from .welcome import archive_welcome
 from .sources import plain_text
 
 
@@ -21,7 +23,8 @@ class Telegram:
 
     def call(self, method, **payload):
         if method not in {"sendMessage", "getUpdates", "getMe", "getWebhookInfo",
-                          "answerCallbackQuery", "editMessageReplyMarkup", "getChat", "getChatMember"}:
+                          "answerCallbackQuery", "editMessageReplyMarkup", "getChat", "getChatMember",
+                          "pinChatMessage"}:
             raise ValueError("Unsupported Telegram operation")
         body = request(f"https://api.telegram.org/bot{self._token}/{method}", payload=payload,
                        timeout=45 if method == "getUpdates" else 30)
@@ -160,12 +163,28 @@ def handle_update(update, store, telegram, owner):
         telegram.call("answerCallbackQuery", callback_query_id=callback_id, text=text)
         return
     message = update.get("message")
-    if not owner_message(message, owner):
+    if not isinstance(message, dict):
+        return
+    sender = message.get("from")
+    user = sender.get("id") if isinstance(sender, dict) else None
+    chat = message.get("chat")
+    if (type(user) is not int or not 0 < user < 2**63 or not isinstance(chat, dict)
+            or type(chat.get("id")) is not int or not owner_message(message, user)):
         return
     text = message.get("text", "")
     if not isinstance(text, str):
         return
     command = text.split(maxsplit=1)[0].split("@")[0] if text.strip() else ""
+    if command == "/archive":
+        welcome = archive_welcome(os.environ.get("TECHSCOUT_CHANNEL", ""))
+        if welcome:
+            telegram.call("sendMessage", chat_id=user, **welcome)
+        return
+    if user != owner:
+        welcome = archive_welcome(os.environ.get("TECHSCOUT_CHANNEL", ""))
+        if command in ("/start", "/help") and welcome:
+            telegram.call("sendMessage", chat_id=user, **welcome)
+        return
     if command in ("/start", "/help"):
         telegram.call("sendMessage", chat_id=owner, text=(
             "TechScout is ready. Each day at 9 AM Tehran time: 3 matched picks and 2 discoveries. "

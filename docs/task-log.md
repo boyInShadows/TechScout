@@ -231,3 +231,19 @@
 - Documented the accepted design, configuration/recovery and 16 optional improvement ideas.
   Optional ideas are not required tasks. Native public posting and actual timer acceptance remain
   pending owner publication approval and VPS availability; private bot remains owner-only.
+
+### I01 public welcome and guide — 2026-12-10
+
+- Owner approved the improvement sequence one step at a time; public publication and VPS holds
+  are preserved. Added guest /start and /help plus /archive for all private-chat visitors, linking
+  only a validated public @channel. Personal commands/votes remain owner-only. No subscriber
+  profiles, conversations or IDs are stored by this handler; polling retains its existing cursor.
+- Added guide-preview, requiring no token/database/network, and channel-pin-guide with an explicit
+  positive existing message ID. Pinning verifies bot identity, channel and Post/Edit permission,
+  requests no notification, and does not send posts or remove other pins. Not invoked live.
+- Test-first regressions failed before implementation. 95 tests, offline smoke and compilation
+  pass; evidence: docs/artifacts/welcome-red.txt, welcome-tests.txt, welcome-demo.txt and
+  channel-guide-preview.txt. Graph transport/index coverage unavailable; affected source read directly.
+- Guide draft describes planned rather than active scheduling. Public /start behavior tested with
+  fake guest updates; native owner /archive test uses one temporary listener. Publication remains
+  preview-only; backfill is the next sequence item and must also stay unpublished while held.

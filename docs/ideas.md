@@ -1,11 +1,12 @@
 # Optional improvements
 
-These are proposals, not required tasks or implemented features. The sole committed-work queue
-remains [pending.md](pending.md). Priorities below are suggestions for owner selection.
+Owner approved working through these improvements one by one. The authoritative statuses,
+acceptance conditions and next actions are in [pending.md](pending.md). This page describes
+the ideas; approval of the sequence does not lift the separate publication or VPS holds.
 
 | Suggested order | Idea | Benefit / boundary |
 | --- | --- | --- |
-| 1 | Public /start welcome and pinned channel guide | Link bot visitors to the archive and explain daily picks, source labels, term notes and private versus community feedback; currently private commands still serve only the owner. |
+| 1 | Public /start welcome and pinned channel guide | Link bot visitors to the archive and explain daily picks, source labels, term notes and private versus community feedback; personal commands still serve only the owner. |
 | 2 | Selected history backfill | Review and import chosen older public discoveries; never expose private votes or conversations automatically. |
 | 3 | Topic hashtags and index | Browse AI, automation, websites, mobile and hardware from the channel archive. |
 | 4 | Owner controls in private chat | /preview, /publish, /pause and /status restricted to the owner; preview before public edits/posts. |

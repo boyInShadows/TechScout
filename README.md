@@ -17,6 +17,10 @@ remain personal. The first batch is preview-only at the owner's request. Check, 
 with `channel-check`, `channel-preview` and `channel-digest`; these use a separate state file.
 [Optional improvement ideas](docs/ideas.md).
 
+Public visitors get an archive link from `/start`, `/help` or `/archive` while the listener runs.
+Personal recommendations and votes remain owner-only. `python -m techscout guide-preview`
+prints the proposed pinned guide; actual publication/pinning remains on hold.
+
 ## Try it without a bot
 
 Python 3.11 or newer is required. There is nothing to install.
