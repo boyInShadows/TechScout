@@ -267,3 +267,26 @@
 - I02 preview is complete; actual import/posting remains a future implementation after owner
   approval under task 6. Next ordered improvement is I03 topic hashtags/index. Both existing
   publication and VPS holds remain in force.
+
+### I03 topic hashtags and archive index — 2026-12-10
+
+- Added one stable tag mapping covering all eight existing topic keys, with deduplication and
+  no new learning features/weights. New private/channel cards and backfill previews use tags;
+  existing Telegram messages are not edited retroactively. Tags fit the existing term-note budget.
+- Added read-only archive-preview with topic filtering and bounded limits, plus public /topics
+  and /index [topic] private-chat replies. Only sent rows with confirmed positive message IDs link
+  to the channel bound in public history. Private databases are rejected. Shared read-only SQL
+  helpers moved into history.py to keep module dependencies acyclic; no schema migration.
+- Guest index responses show at most five posts and stay within the UTF-16 budget even for long
+  Unicode titles. CLI snapshots default to 20, allow 1–50, and scan at most 500 confirmed records.
+  Counts describe the shown page; no profiles, private ratings or chat data are returned/stored.
+- Test-first checks failed before implementation. 111 tests pass with warnings as errors, offline
+  smoke and compilation. Evidence: docs/artifacts/topics-red.txt, topics-chat-red.txt,
+  topics-tests.txt and topics-demo.txt. Graph metadata freshness was uncertain; affected source read.
+- Actual archive/tagged-backfill reports generated offline; both database file hashes unchanged.
+  Public index is correctly empty because channel publication is still held; fixtures test actual
+  message-link construction. No Telegram sends, public edits/pins, schedule activation or VPS calls.
+- Answered the automation question in docs/automation.md: rendering/learning/replies are automatic
+  when their digest/listener runs, but CI is not hosting, the 09:00 schedule is inactive, and index
+  publication/backfill/guide pinning still need deliberate approval/actions. I04 owner chat controls
+  is next. Existing publication and VPS holds are preserved.

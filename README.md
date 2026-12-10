@@ -25,6 +25,10 @@ prints the proposed pinned guide; actual publication/pinning remains on hold.
 backfill, with optional candidate IDs and `--limit`. It reads both histories without changing
 them, uses no network/token, and does not publish. See [backfill review](docs/channel.md#review-older-discoveries-for-backfill).
 
+New cards automatically get topic hashtags. Use `/topics` or `/index ai` in the bot while its
+listener runs, or `python -m techscout archive-preview` for a read-only channel index.
+[What is automatic and what is still held?](docs/automation.md)
+
 ## Try it without a bot
 
 Python 3.11 or newer is required. There is nothing to install.

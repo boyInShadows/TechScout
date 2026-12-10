@@ -3,6 +3,7 @@
 import html
 import json
 import os
+import sqlite3
 import re
 import time
 from datetime import datetime, timezone
@@ -12,6 +13,8 @@ from .glossary import term_notes
 from .model import Article, tehran_day
 from .network import RemoteError, request
 from .welcome import archive_welcome
+from .topics import TOPICS, topic_tags
+from .archive import archive_text
 from .sources import plain_text
 
 
@@ -74,6 +77,9 @@ def render_card(item, kind, slot, now, *, total=5):
             f"{html.escape(item.source)} · {html.escape(date)}\n"
             f"{html.escape(item.pricing)}\n"
             f'<a href="{html.escape(item.url, quote=True)}">Open project / source</a>')
+    tags = topic_tags(item.topics)
+    if tags:
+        card += "\n\n" + " ".join(tags)
     visible = html.unescape(re.sub(r"<[^>]+>", "", card))
     available = 4096 - len(visible.encode("utf-16-le")) // 2 - 32
     notes = term_notes(visible, budget=min(1800, available))
@@ -175,6 +181,21 @@ def handle_update(update, store, telegram, owner):
     if not isinstance(text, str):
         return
     command = text.split(maxsplit=1)[0].split("@")[0] if text.strip() else ""
+    if command in ("/topics", "/index"):
+        if command == "/topics":
+            reply = "Browse TechScout topics:\n" + "\n".join(
+                f"{tag} — /index {key}" for key, tag in TOPICS.items())
+        else:
+            parts = text.split(maxsplit=1)
+            topic = parts[1] if len(parts) == 2 else None
+            try:
+                reply = archive_text(os.environ.get("TECHSCOUT_CHANNEL_DB", "data/channel.sqlite3"),
+                                     topic=topic, limit=5)
+            except (ValueError, sqlite3.Error, OSError):
+                reply = "Archive index unavailable for this request. Use /topics or browse the channel."
+        telegram.call("sendMessage", chat_id=user, text=reply,
+                      link_preview_options={"is_disabled": True})
+        return
     if command == "/archive":
         welcome = archive_welcome(os.environ.get("TECHSCOUT_CHANNEL", ""))
         if welcome:

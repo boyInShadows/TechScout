@@ -10,6 +10,7 @@ def archive_welcome(channel):
     text = ("Welcome to TechScout! Browse our shared channel for short discoveries in AI, "
             "automation, websites, mobile apps and other computer technology. Everyone sees "
             "the same channel feed, and new subscribers can browse its published history. "
+            "Try /topics or /index ai to browse the public archive. "
             "Individual subscriber recommendations are not available yet.\n\n" + url)
     return {"text": text, "reply_markup": {"inline_keyboard": [[
         {"text": "Browse TechScout", "url": url}]]}}

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added stable automatic topic hashtags to new cards, public /topics and /index replies, and an
+  offline archive index from confirmed channel posts. Private ratings and public history stay separate.
+- Documented runtime versus implemented features; no schedule, public posting or index pin activated.
 - Added offline, read-only backfill preview with bounded lists and explicit selection IDs.
   Excludes private ratings/chat data, unconfirmed sends and channel-reserved items; never posts.
 - Added public private-chat welcome/archive links while keeping personal votes owner-only.

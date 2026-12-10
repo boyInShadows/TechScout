@@ -3,24 +3,13 @@
 import html
 import json
 import re
-import sqlite3
 from contextlib import closing
 from datetime import datetime, timezone
 from pathlib import Path
 
 from .bot import render_card
 from .model import Article
-
-
-def open_history(path):
-    path = Path(path).resolve()
-    if not path.is_file():
-        raise ValueError("History database not found; no replacement was created")
-    return sqlite3.connect(path.as_uri() + "?mode=ro", uri=True)
-
-
-def is_channel(db):
-    return db.execute("SELECT 1 FROM metadata WHERE key IN ('channel_id','channel_role') LIMIT 1").fetchone() is not None
+from .history import is_channel, open_history
 
 
 def preview_backfill(private_database, channel_database, selected=(), limit=10):

@@ -70,6 +70,36 @@ Only public content is posted. There are no private-vote callback buttons on cha
 enable/manage native reactions in Telegram's channel settings if desired. Subscriber identifiers
 are not collected by this publisher. Existing private messages are not automatically backfilled.
 
+## Topic hashtags and archive navigation
+
+New cards and previews automatically include stable tags: #Websites, #AI, #Automation, #Mobile,
+#Hardware, #Security, #DeveloperTools and #Data. Tags are display metadata, not extra learning
+signals; they do not change existing votes, source keywords or rankings. Existing Telegram
+message text is not edited when code changes.
+
+While the private listener runs, all visitors can request `/topics`, `/index` or `/index ai`.
+The index replies with at most five confirmed public posts, never private ratings/history.
+Wrong configuration/filters get a short public-safe reply. No subscriber profile is created.
+
+An offline/read-only index snapshot is also available:
+
+```powershell
+python -m techscout archive-preview
+python -m techscout archive-preview --topic ai --limit 10
+```
+
+Use a topic key or a quoted hashtag (for example `--topic '#AI'`). The limit is 1–50, default
+20 for CLI output. Only `sent` records with confirmed positive message IDs are linked; queued,
+uncertain and manually skipped records are omitted. Counts describe the shown page, not all-time
+totals. At most 500 confirmed records are examined. Links use the database's bound channel ID,
+so changing a configured username does not redirect an old archive. Telegram membership/client
+access rules still apply. The snapshot does not verify subsequent manual deletions on Telegram.
+
+The command never creates a missing database, imports records, edits posts or pins an index.
+It is a fresh view when requested, not an automatically maintained channel post. With publication
+on hold, the real index is empty; it does not invent entries from private/backfill previews.
+See [automation status](automation.md) and [Telegram message-link syntax](https://core.telegram.org/api/links#message-links).
+
 ## Review older discoveries for backfill
 
 ```powershell

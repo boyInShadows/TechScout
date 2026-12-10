@@ -21,6 +21,7 @@ from .sources import collect
 from .store import Store
 from .welcome import channel_guide
 from .backfill import preview_backfill
+from .archive import preview_archive
 
 
 def get_owner():
@@ -84,6 +85,9 @@ def main(argv=None):
     backfill = commands.add_parser("backfill-preview", help="Review confirmed older discoveries; no sends or writes")
     backfill.add_argument("ids", nargs="*", help="Optional public candidate IDs from an earlier preview")
     backfill.add_argument("--limit", type=int, default=10, help="Maximum preview cards, from 1 to 50")
+    archive = commands.add_parser("archive-preview", help="Print a read-only channel post index; no API calls")
+    archive.add_argument("--topic", help="Optional topic key or hashtag")
+    archive.add_argument("--limit", type=int, default=20, help="Maximum indexed posts, from 1 to 50")
     resolve = commands.add_parser("resolve", help="Manually resolve an uncertain delivery")
     resolve.add_argument("day", type=date.fromisoformat)
     resolve.add_argument("slot", type=int, choices=range(1, 6))
@@ -91,6 +95,8 @@ def main(argv=None):
                          help="Inspect Telegram first; retry can duplicate an already delivered card")
     args = parser.parse_args(argv)
     try:
+        if args.command == "archive-preview":
+            return preview_archive(args.channel_db, topic=args.topic, limit=args.limit)
         if args.command == "backfill-preview":
             return preview_backfill(args.db, args.channel_db, args.ids, args.limit)
         if args.command == "guide-preview":
