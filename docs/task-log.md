@@ -317,3 +317,31 @@
 - Live Telegram commands are not yet owner-accepted; no real messages, public publication/pins,
   environment changes, listener startup, timer activation or VPS calls performed. Both holds remain.
   Updated setup/channel/automation documentation and the canonical queue; next is I05 owner bookmarks.
+
+### I05 owner bookmarks and five private test cards — 2026-12-11
+
+- Added 🔖 Save on personal cards plus /save, paginated /saved [PAGE], and /unsave ID.
+  Replying /save or /unsave to an older confirmed personal card works without editing old posts.
+  Saving is idempotent and adds no rating/learning weight; removal leaves votes/history intact.
+- Used atomic versioned owner_bookmarks_v1 metadata (at most 500 unique delivered IDs) in private
+  state, without schema changes or initialization writes. Unsupported/malformed metadata fails
+  without replacement. Channel stores, guest/group requests and wrong original message IDs are
+  rejected. Saved output is HTML-safe, bounded to five cards per page and within Telegram's budget.
+- Test-first checks failed before implementation. All 133 tests, warnings-as-errors, offline smoke
+  and compilation pass on Windows/Python 3.14. Seven bookmark checks cover persistence, repeated
+  save/removal, authorization, old-card replies, capacity/corruption, pagination and unchanged votes/
+  delivery history. Evidence: docs/artifacts/bookmarks-red.txt, bookmarks-tests.txt and bookmarks-demo.txt.
+  Graph coverage flagged stale/new sources, so affected files were read directly; no full audit claimed.
+- Owner explicitly requested five private test posts before PC shutdown. Stopped the verified older
+  local module listener, created protected SQLite snapshots under data/backups/20261211-001610-bookmarks,
+  verified integrity/foreign keys and a full isolated logical restore, then started the updated
+  listener hidden with ignored local logs. Credentials stayed in the environment; numeric owner/
+  chat IDs were omitted from reports, notes and process arguments.
+- Normal digest collected 102 public items with one Show HN HTTP 502 warning and sent exactly five
+  new personal cards for today's Tehran date. Read-only history check confirms five sent rows with
+  positive message IDs; history was not reset. Owner then explicitly confirmed Save acknowledgement,
+  /saved listing and /unsave removal all work natively. Listener error log was empty at verification;
+  listener remains running while the PC is on. This is native bookmark acceptance, not VPS acceptance.
+- Public/channel state was not published, imported, pinned or scheduled. Publication/VPS holds remain;
+  the backup predates the new cards/bookmarks and must be refreshed before migration. Updated queue,
+  setup and automation docs; next authorized slice is I06 bounded search/latest archive links.

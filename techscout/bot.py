@@ -16,6 +16,7 @@ from .welcome import archive_welcome
 from .topics import TOPICS, topic_tags
 from .archive import archive_text
 from .sources import plain_text
+from .bookmarks import bookmark_reply
 
 
 class Telegram:
@@ -53,7 +54,7 @@ def keyboard(item_id):
         {"text": "👍 Like", "callback_data": f"vote:{item_id}:1"},
         {"text": "😐 Neutral", "callback_data": f"vote:{item_id}:0"},
         {"text": "👎 Dislike", "callback_data": f"vote:{item_id}:-1"},
-    ]]}
+    ], [{"text": "🔖 Save", "callback_data": f"save:{item_id}"}]]}
 
 
 def render_card(item, kind, slot, now, *, total=5):
@@ -162,12 +163,23 @@ def handle_update(update, store, telegram, owner, *, controls=None):
             return
         data = callback.get("data")
         match = re.fullmatch(r"vote:([0-9a-f]{20}):(-1|0|1)", data) if isinstance(data, str) else None
+        saved = re.fullmatch(r"save:([0-9a-f]{20})", data) if isinstance(data, str) else None
         callback_id = callback.get("id")
-        if not match or not isinstance(callback_id, str) or not 1 <= len(callback_id) <= 200:
+        if (not (match or saved) or not isinstance(callback_id, str)
+                or not 1 <= len(callback_id) <= 200):
             return
-        item_id, value = match.groups()
+        item_id = match[1] if match else saved[1]
         if not store.was_delivered(item_id, message.get("message_id")):
             return
+        if saved:
+            try:
+                store.set_bookmark(item_id, True)
+                text = "🔖 Saved for later. Use /saved to view bookmarks."
+            except (ValueError, sqlite3.Error, OSError):
+                text = "Bookmark unavailable. Use /saved; if full, remove a bookmark first."
+            telegram.call("answerCallbackQuery", callback_query_id=callback_id, text=text)
+            return
+        value = match[2]
         store.vote(item_id, int(value))
         text = {"1": "👍 Saved — more like this.",
                 "0": "😐 Saved — neutral. No like or dislike counted.",
@@ -212,6 +224,17 @@ def handle_update(update, store, telegram, owner, *, controls=None):
         if command in ("/start", "/help") and welcome:
             telegram.call("sendMessage", chat_id=user, **welcome)
         return
+    if command in ("/save", "/saved", "/unsave"):
+        try:
+            reply = bookmark_reply(message, store)
+        except ValueError:
+            reply = "Bookmark request unavailable. Reply to a personal card with /save or /unsave; " \
+                    "use /saved or /saved PAGE (1–100). If full, remove an existing bookmark."
+        except (sqlite3.Error, OSError, KeyError, TypeError):
+            reply = "Saved collection unavailable. Check local state and permissions before retrying."
+        telegram.call("sendMessage", chat_id=owner, text=reply, parse_mode="HTML",
+                      link_preview_options={"is_disabled": True})
+        return
     if controls is not None and controls.handle(message):
         return
     if command in ("/start", "/help"):
@@ -222,7 +245,9 @@ def handle_update(update, store, telegram, owner, *, controls=None):
             "Unrated cards stay neutral. "
             "Daily delivery requires the VPS timer to be enabled. "
             "Owner channel controls: /preview, /publish, /pause, /resume, /status. "
-            "Preview is private; publishing requires explicit confirmation and operator enablement."))
+            "Preview is private; publishing requires explicit confirmation and operator enablement. "
+            "Bookmarks: tap 🔖 Save or reply /save to a personal card; /saved lists bookmarks, "
+            "/unsave removes one. Saving does not change ratings."))
 
 
 def listen(store, telegram, owner, *, controls=None):

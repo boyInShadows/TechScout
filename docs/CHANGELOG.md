@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Added owner-only private bookmarks: Save buttons, reply-to-card save/remove and paginated
+  /saved lists. Versioned metadata survives reopen without changing schema, votes or delivery history.
+
 - Added owner-only private-chat channel preview/publish/pause/resume/status controls. Chat publishing
   defaults to disabled; recent exact-card review and expiring single-use confirmation are required.
 - Persisted channel pause now blocks CLI/timer delivery claims too. Private feedback remains active;

@@ -34,6 +34,10 @@ listener runs, or `python -m techscout archive-preview` for a read-only channel 
 requires a recent preview, explicit confirmation and operator enablement; it remains disabled.
 Pause persists across restarts and also blocks channel CLI/timer delivery. Nothing is scheduled.
 
+[Owner bookmarks](docs/bookmarks.md): tap **🔖 Save** on a private card, then use `/saved` to
+list saved finds or `/unsave ID` to remove one. Reply `/save` or `/unsave` to older personal
+cards too. Bookmarks persist separately from ratings and never change your recommendations.
+
 ## Try it without a bot
 
 Python 3.11 or newer is required. There is nothing to install.

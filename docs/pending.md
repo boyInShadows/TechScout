@@ -9,11 +9,14 @@ Checkpoint: 2026-12-11. This is the single current queue; statuses are **pending
   and add expandable local term notes. Daily target remains five English cards, 3 matched + 2 discovery.
 - Repository: owner pushed `e52f4c4` to GitHub `main`; verified remotely 2026-12-10. Subsequent work
   uses `development`; see the task log for commit/push verification. Owner merges into main.
-- Fresh owner-control checks: 126 tests, offline smoke and compilation pass on Windows/Python 3.14.0.
-  [Test evidence](artifacts/controls-tests.txt), [tagged older cards](artifacts/tagged-backfill-preview.txt)
+- Fresh bookmark checks: 133 tests, offline smoke and compilation pass on Windows/Python 3.14.0.
+  [Test evidence](artifacts/bookmarks-tests.txt), [tagged older cards](artifacts/tagged-backfill-preview.txt)
   and the earlier [empty channel index](artifacts/archive-index-preview.txt) are local ignored
   artifacts. Real database hashes stayed unchanged during I03 previews (2026-12-10); I04 uses
   isolated fixture databases and fake Telegram only. Native owner-control review remains pending.
+- I05 bookmarks accepted natively by the owner (2026-12-11): five fresh private cards sent,
+  Save confirmation, /saved listing and /unsave removal all work. Updated local listener is running;
+  PC shutdown stops it. Protected pre-test snapshots/isolated restores passed; refresh before migration.
 - Native Telegram card acceptance passed by owner confirmation 2026-12-10. Development commit `db8e141`
   is pushed; [CI run 1](https://github.com/boyInShadows/TechScout/actions/runs/48578499316)
   passed all four Linux/Windows, Python 3.11/3.14 jobs. Main remains owner-controlled.
@@ -61,8 +64,8 @@ status queue. Existing publication and VPS holds remain in force.
 | I02 Selected backfill preview | done | Read-only offline preview and ordered selection IDs work; 10 real candidates reviewed with unchanged database hashes. No import or publication; those await owner approval/task 6 and later sending implementation. |
 | I03 Topic hashtags/index | done | Eight stable tags automatically render on new cards/previews. Public /topics and /index replies plus offline archive-preview use only confirmed public history. Real index correctly empty while posting is held; no posted/pinned index is auto-maintained. |
 | I04 Owner chat controls | done | Owner-only /preview, /publish, /pause, /resume and /status; exact reviewed cards, expiring single-use confirmation, disabled-by-default chat gate and persistent channel pause pass isolated checks. Native chat review pending; no public sends or hosting enabled. See [controls](owner-controls.md). |
-| I05 Bookmarks | pending | Next authorized slice: save/list/remove finds without affecting ratings; design owner bookmarks before subscriber expansion. |
-| I06 Search/latest | pending | Find archived discoveries and correct channel links; next define bounded search/results. |
+| I05 Bookmarks | done | Owner-only Save button, /save, /saved PAGE and /unsave work with versioned private metadata; persistence, authorization, paging and unchanged votes/history verified. Owner accepted live save/list/removal on five fresh private posts. [Usage](bookmarks.md). |
+| I06 Search/latest | pending | Next authorized slice: find archived discoveries and correct channel links; define bounded search/results. |
 | I07 Filters | pending | Topic/source/platform choices change future private picks safely; next define settings/reset behavior. |
 | I08 Weekly best-of | pending | Reviewed short recap without noise; next choose owner selection versus popularity and preview. No recurring job yet. |
 | I09 Major releases | pending | Meaningful updates can revisit a project without ordinary repeats; next define release identity/evidence. |

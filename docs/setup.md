@@ -96,6 +96,10 @@ Use 👍 Like for more similar picks, 👎 Dislike for fewer, and 😐 Neutral f
 Neutral clears an earlier like/dislike on that post; it does not mark its topics as unwanted.
 It also keeps the post in no-repeat history. Leave the listener running while tapping buttons.
 
+Tap **🔖 Save** to bookmark a card without rating it. Send `/saved` to list bookmarks, then
+`/unsave ID` using the listed ID to remove one. Reply `/save` or `/unsave` to older personal cards.
+See [bookmarks](bookmarks.md); only the owner's private bot chat can access this collection.
+
 Your PC is only for this first check. [Move to the VPS](vps.md) for daily delivery while it is off.
 
 If the shared channel is configured, send `/status` for its local state or `/preview` for a private

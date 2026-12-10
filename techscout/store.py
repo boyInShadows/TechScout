@@ -2,6 +2,7 @@
 
 import json
 import math
+import re
 import sqlite3
 from collections import Counter
 from pathlib import Path
@@ -146,9 +147,64 @@ class Store:
                             (state, message_id, day, slot))
 
     def was_delivered(self, article_id, message_id):
+        if type(message_id) is not int or message_id <= 0:
+            return False
         return self.db.execute("SELECT 1 FROM deliveries WHERE article_id=? "
                                "AND state='sent' AND message_id=?",
                                (article_id, message_id)).fetchone() is not None
+
+    def _bookmark_ids(self):
+        self.require_private()
+        raw = self.get_meta("owner_bookmarks_v1", '{"version":1,"ids":[]}')
+        if len(raw) > 20000:
+            raise ValueError("Saved collection is invalid")
+        try:
+            data = json.loads(raw)
+            ids = data["ids"]
+            if (type(data["version"]) is not int or data["version"] != 1
+                    or not isinstance(ids, list) or len(ids) > 500
+                    or any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{20}", value)
+                           for value in ids) or len(set(ids)) != len(ids)):
+                raise ValueError
+        except (ValueError, KeyError, TypeError):
+            raise ValueError("Saved collection is invalid; inspect local state before changing it") from None
+        return ids
+
+    def set_bookmark(self, article_id, saved):
+        self.require_private()
+        if (type(saved) is not bool or not isinstance(article_id, str)
+                or not re.fullmatch(r"[0-9a-f]{20}", article_id)):
+            raise ValueError("Choose a valid delivered article ID")
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            ids = self._bookmark_ids()
+            if saved:
+                if not self.db.execute("SELECT 1 FROM deliveries WHERE article_id=? "
+                                       "AND state='sent' AND message_id>0", (article_id,)).fetchone():
+                    raise ValueError("Only confirmed personal cards can be saved")
+                if article_id in ids:
+                    return
+                if len(ids) >= 500:
+                    raise ValueError("Saved collection is full; remove a bookmark first")
+                ids.append(article_id)
+            elif article_id in ids:
+                ids.remove(article_id)
+            else:
+                return
+            self.db.execute("INSERT INTO metadata VALUES ('owner_bookmarks_v1',?) "
+                            "ON CONFLICT(key) DO UPDATE SET value=excluded.value",
+                            (json.dumps({"version": 1, "ids": ids}),))
+
+    def saved_articles(self):
+        ids = self._bookmark_ids()
+        if not ids:
+            return []
+        placeholders = ",".join("?" for _ in ids)
+        rows = self.db.execute("SELECT a.id,a.payload FROM articles a JOIN deliveries d "
+                               "ON a.id=d.article_id WHERE d.state='sent' AND d.message_id>0 "
+                               f"AND a.id IN ({placeholders})", ids)
+        articles = {row[0]: Article.from_dict(json.loads(row[1])) for row in rows}
+        return [articles[item_id] for item_id in reversed(ids) if item_id in articles]
 
     def resolve(self, day, slot, action):
         if action not in {"skip", "retry"}:

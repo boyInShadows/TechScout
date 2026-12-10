@@ -15,7 +15,8 @@ do not host or schedule our Python program.
 | Older-card backfill | Review only | `backfill-preview` is manual/offline; actual import/posting is not implemented or approved yet. |
 | Channel guide and pin | Explicit review/operator action | Draft and explicit pin tools exist; actual publication/pinning remains held. |
 | Owner chat controls | Handle /preview, /publish, /pause, /resume and /status | Requires listener. Publication gate defaults to disabled; enabled publishing needs a recent preview and explicit confirmation. Persistent channel pause applies to CLI/timer sends too. |
-| Remaining sequence I05–I16 | Not implemented yet | Tracked in the canonical pending queue; no silent activation. |
+| Owner bookmarks | Save personal cards and list/remove them | Requires listener; 🔖 Save, /save, /saved and /unsave. Saving adds no like/dislike weight. |
+| Remaining sequence I06–I16 | Not implemented yet | Tracked in the canonical pending queue; no silent activation. |
 
 For replies and rating buttons while this PC is on, keep this terminal running:
 
