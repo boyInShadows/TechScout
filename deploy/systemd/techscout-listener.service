@@ -1,0 +1,17 @@
+[Unit]
+Description=TechScout private Telegram commands and vote listener
+
+[Service]
+Type=simple
+WorkingDirectory=%h/techScout
+ExecStart=/usr/bin/python3 -m techscout listen
+Environment=TECHSCOUT_DB=%h/.local/share/techscout/techscout.sqlite3
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=true
+Restart=on-failure
+RestartSec=10s
+
+[Install]
+WantedBy=default.target

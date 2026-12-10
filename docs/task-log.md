@@ -1,0 +1,124 @@
+# Task log
+
+## 2026-12-07 — local implementation
+
+- Confirmed interview intent; user authorized local build after the stack explanation.
+- Created an independent local Git repository under the requested telegramBots folder.
+- Stack: dependency-free Python, SQLite, Telegram Bot API long polling, systemd timer on VPS.
+- Scope: application, source readers, ranking/feedback, isolated tests, deployment templates,
+  beginner instructions. No existing files or other agent work replaced.
+- Implemented public GitHub search, RSS plus official Show HN fallback, short HTML-safe cards,
+  topic/keyword preference learning, durable/reversible votes, and 3 matched + 2 discovery picks.
+- SQLite reserves a daily plan and claims each send; successful sends do not repeat, definite
+  rejection can resume, and ambiguous delivery stops for explicit resolution. Owner/chat/original
+  message checks protect voting. Polling cursor persists across restarts.
+- Added beginner Windows/BotFather setup, environment-only token handling, and Linux systemd
+  listener/digest/timer templates for 09:00 Asia/Tehran. Templates are not installed.
+- Real preview: first request batch was blocked by the local sandbox; a network-enabled read-only
+  run worked. Initial public descriptions exposed mixed-language content; added script filtering
+  and regressions. Final live preview collected 98 items and selected five English cards.
+  RSS returned HTTP 502; the official HN API fallback supplied Show HN items. Nothing sent.
+- Review caught discovery initially rewarding negative affinity; regression now verifies disliked
+  content is penalized in discovery as well. In-memory mutation bypassing message binding made
+  the owner/message authorization test fail as expected; original implementation retained.
+- Final verification and remaining limitations: see docs/artifacts/verification.md.
+- Next: user creates the Telegram identity through BotFather, stores the token privately, runs
+  identify, and supplies VPS platform/access details for the later setup stage. No Telegram
+  credentials, live messages, server access, commits, remote repository, or deployment yet.
+
+### Beginner setup clarification
+
+- User reports creating the bot and attempting Windows token setup. Read-only format check
+  found the Windows user token variable missing; no value printed and no API request made.
+- Split setup step 2 into separate commands with an explicit pause at the hidden token prompt.
+  Pasting the token or joined command lines at the ordinary shell prompt does not complete setup.
+- Documentation only; no application behavior changed or tests rerun.
+
+### Richer descriptions after the first real digest
+
+- User confirms receiving cards and rating them; reports descriptions are too short to explain
+  what the technology actually does. Original formatter kept only one sentence/220 characters
+  followed by a generic interest sentence. Updated the specification to prioritize useful explanations.
+- Added public README / HN creator-post excerpts for selected candidates, a What it does section
+  (up to three sentences/650 characters), and a Useful for section when supported by the source.
+  Purpose statements stay first; setup, sponsor, navigation, and reference-file noise are filtered.
+- Title-only candidates without usable context are replaced, retaining the 3 matched + 2 discovery
+  split. Three passes bound the extra source work. No paid API/dependency or arbitrary webpage
+  fetching added. Network allowlist/timeouts/size limits and HTML escaping remain in use.
+- Added optional JSON article fields; old payloads load without a SQL migration. Display detail
+  does not alter identity/features used for learning. No edits to the live bot database, no live
+  sends or automatic edits of existing Telegram messages. The existing listener can keep receiving votes.
+- TDD regressions include full sentences, purpose over reference-file descriptions, real use cases,
+  unavailable documentation, sparse-card replacement, HTML safety, old-payload compatibility, and
+  persisted enriched delivery without vote changes or repeat README calls on a completed rerun.
+- Verified: 47 tests pass with warnings treated as errors; offline smoke and compilation pass.
+  Public-source previews used a separate ignored database; raw evidence is under docs/artifacts/.
+- Next: review the updated local preview, then let the next digest use the improved descriptions;
+  VPS deployment and reboot-safe secret setup remain pending.
+
+### Preview quality corrections
+
+- User pasted a real preview containing a bank-bonus listing, overlapping AI discoveries, a
+  key-configuration paragraph labeled Useful for, marketing claims, and a removed local API address.
+- Added a cached-candidate relevance guard for financial promotions without engineering evidence;
+  genuine banking APIs/SDKs remain eligible. Discovery now prefers separate/new topics when
+  suitable non-negative alternatives exist, falling back without forcing disliked topics.
+- Shared excerpt cleanup retains local endpoint addresses, shortens external URLs to domains,
+  removes empty parenthetical fragments and incomplete code lead-ins, and filters recognizable
+  slogans/superlatives while retaining an explicit capability after a dash where available.
+- Key-configuration prose is rejected as a use case during extraction and rendering, including
+  older cached display details. Slogan-only candidates are replaced instead of rendered as titles.
+- Terminal preview preserves card paragraphs. No dependency, schema, vote/history edit, real
+  Telegram send/edit, or VPS access. Source extraction remains heuristic, not semantic rewriting.
+- Verified: 58 tests pass with warnings treated as errors, offline smoke, compilation, and cached
+  public-candidate replay with a synthetic AI preference and a financial-listing regression.
+  Evidence: docs/artifacts/quality-tests.txt, quality-demo.txt, quality-replay.json.
+- Next: user reruns preview to review relevance/readability; full plain-English paraphrasing and
+  VPS deployment remain separate decisions under the free-first constraint.
+
+### Wrapped README bullet regression
+
+- User's next real preview has broader discovery topics but GuacPanel text starts mid-sentence
+  and ends with "so pages." Reproduced against the public project README, fetched without bot
+  credentials. The parser flushed bullet paragraphs before reading their indented continuation.
+- Removed that premature flush. Two red-then-green regressions cover preserving the beginning
+  and continuation of wrapped bullet sentences. No general rewrite, dependency, data migration,
+  live bot database edit, Telegram send/edit, or process restart.
+- Verified: 60 tests with warnings treated as errors, offline smoke and compilation pass. Real
+  downloaded README replay now retains complete clauses. Evidence: docs/artifacts/
+  wrapped-sentences-tests.txt, wrapped-sentences-demo.txt, guacpanel-fixed-preview.txt.
+- Code graph coverage tool was unavailable (transport closed); current source and direct caller
+  search were used for this bounded parser fix.
+- User subsequently chose retained technical detail with unfamiliar terms explained; see below.
+
+### Technical detail with term explanations
+
+- Explicit user choice: retain technical detail and explain unfamiliar terms. Implemented a
+  curated local glossary instead of changing the main description into an everyday-language rewrite.
+- Recognized terms are deduplicated, ordered by first mention, and shown in an expandable
+  Terms explained block using Telegram's documented HTML format. Definitions cover the examples
+  from the user's previews (AI, diagram, GPU, container and web-development terminology).
+- Notes fit a bounded UTF-16 text budget; HTML remains escaped. No model/API cost, dependency,
+  extra source requests, database/schema change, familiarity tracking, or change to votes.
+- Primary documentation checked for less familiar definitions and Telegram formatting; references
+  recorded in docs/sources.md. Native expansion has not yet been tested in the live Telegram client.
+- Verified: 68 tests pass with warnings treated as errors, offline smoke and compilation pass.
+  Tests cover aliases, word boundaries, deduplication/order, unchanged technical text, term coverage,
+  absent empty blocks, and complete-message length including Unicode. Example: docs/artifacts/terms-preview.txt.
+- Next: user previews the new notes; future new digests use them. Existing messages remain as
+  originally sent. Glossary coverage is finite; VPS deployment/reboot-safe secret setup still pending.
+
+### Repository and memory handoff — 2026-12-10
+
+- User supplied https://github.com/boyInShadows/TechScout.git as the canonical repository.
+- Owner workflow: the first/bootstrap push targets main; all subsequent agent commits/pushes
+  target development. The owner performs development-to-main merges themselves.
+- Saved the rule in project AGENTS.md and the existing shadowBrain project/daily/task notes.
+  Existing summaries capture implementation, user-confirmed local digest/voting, description fixes,
+  technical-term preference, and historical 68-test/smoke/compile verification.
+- Observed local state: main is unborn, application files remain untracked, no commits and no
+  configured remote. No remote verification/configuration, commit, push, or merge performed in
+  this memory-update task. Application tests were not rerun for documentation-only changes.
+- Next repository action, when requested: check remote contents, preserve any existing history,
+  perform fresh verification/secret checks, make the first push to main, then use development.
+  VPS setup, reboot-safe secret injection and native Telegram term-expansion acceptance remain open.

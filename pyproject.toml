@@ -1,0 +1,6 @@
+[project]
+name = "techscout"
+version = "0.1.0"
+description = "A personal Telegram tech digest that learns from your votes"
+requires-python = ">=3.11"
+dependencies = []

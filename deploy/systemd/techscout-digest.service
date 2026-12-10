@@ -1,0 +1,13 @@
+[Unit]
+Description=TechScout daily five-card Telegram digest
+
+[Service]
+Type=oneshot
+WorkingDirectory=%h/techScout
+ExecStart=/usr/bin/python3 -m techscout digest
+Environment=TECHSCOUT_DB=%h/.local/share/techscout/techscout.sqlite3
+Environment=PYTHONUNBUFFERED=1
+Environment=PYTHONDONTWRITEBYTECODE=1
+UMask=0077
+NoNewPrivileges=true
+TimeoutStartSec=10min

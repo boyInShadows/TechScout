@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+.env*
+data/
+*.sqlite3*
+*.db*
+*.log
+docs/artifacts/*
+!docs/artifacts/.gitkeep

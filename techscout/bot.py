@@ -1,0 +1,183 @@
+"""Telegram presentation, delivery, and owner-only feedback handling."""
+
+import html
+import json
+import re
+import time
+from datetime import datetime, timezone
+
+from .descriptions import excerpt, is_setup_note, prepare_digest
+from .glossary import term_notes
+from .model import Article, tehran_day
+from .network import RemoteError, request
+from .sources import plain_text
+
+
+class Telegram:
+    def __init__(self, token):
+        if not isinstance(token, str) or not re.fullmatch(r"\d{5,20}:[A-Za-z0-9_-]{20,100}", token):
+            raise ValueError("Set a valid TELEGRAM_BOT_TOKEN in your environment; never in a file")
+        self._token = token
+
+    def call(self, method, **payload):
+        if method not in {"sendMessage", "getUpdates", "getMe", "getWebhookInfo", "answerCallbackQuery"}:
+            raise ValueError("Unsupported Telegram operation")
+        body = request(f"https://api.telegram.org/bot{self._token}/{method}", payload=payload,
+                       timeout=45 if method == "getUpdates" else 30)
+        try:
+            response = json.loads(body)
+            if not isinstance(response, dict) or type(response.get("ok")) is not bool:
+                raise ValueError
+            if not response["ok"]:
+                code = response.get("error_code", "unknown")
+                code = code if type(code) is int else "unknown"
+                parameters = response.get("parameters") or {}
+                delay = parameters.get("retry_after", 10) if isinstance(parameters, dict) else 10
+                delay = max(1, min(3600, delay)) if type(delay) is int else 10
+                raise RemoteError(f"Telegram rejected {method} (code {code})",
+                                  definite=True, retry_after=delay)
+            return response["result"]
+        except (ValueError, KeyError, UnicodeError):
+            raise RemoteError("Telegram returned an invalid response") from None
+
+
+def keyboard(item_id):
+    return {"inline_keyboard": [[
+        {"text": "👍 Like", "callback_data": f"vote:{item_id}:1"},
+        {"text": "👎 Dislike", "callback_data": f"vote:{item_id}:-1"},
+    ]]}
+
+
+def render_card(item, kind, slot, now):
+    explanation = excerpt(item.details or item.summary) or plain_text(item.title)
+    description = f"<b>What it does:</b> {html.escape(explanation)}"
+    if item.use_case and not is_setup_note(item.use_case):
+        description += f"\n\n<b>Useful for:</b> {html.escape(excerpt(item.use_case, 320, 2))}"
+    elif not item.details and item.summary.casefold().rstrip(".") == item.title.casefold().rstrip("."):
+        description += "\n<i>Limited source detail — no reliable practical example was provided.</i>"
+    topics = ", ".join(topic.replace("-", " ") for topic in item.topics[:2])
+    if item.published:
+        age = max(0, (now - item.published).days)
+        label = "Repo created" if item.source == "GitHub" else "Shared"
+        date = f"{label} {item.published.date().isoformat()}"
+        if age > 30:
+            date = f"Older gem · {date}"
+    else:
+        date = "Date unverified"
+    card = (f"<b>{slot}/5 · {kind}</b>\n<b>{html.escape(item.title)}</b>\n"
+            f"{description}\n\nPicked for: {html.escape(topics)}\n"
+            f"{html.escape(item.source)} · {html.escape(date)}\n"
+            f"{html.escape(item.pricing)}\n"
+            f'<a href="{html.escape(item.url, quote=True)}">Open project / source</a>')
+    visible = html.unescape(re.sub(r"<[^>]+>", "", card))
+    available = 4096 - len(visible.encode("utf-16-le")) // 2 - 32
+    notes = term_notes(visible, budget=min(1800, available))
+    if notes:
+        card += f"\n\n<blockquote expandable><b>Terms explained</b>\n{notes}</blockquote>"
+    return card
+
+
+def deliver_digest(store, telegram, owner, now=None, *, pause=time.sleep):
+    now = now or datetime.now(timezone.utc)
+    day = tehran_day(now)
+    store.bind_owner(owner)
+    rows = store.deliveries(day)
+    if not rows:
+        picks = prepare_digest(store.articles(), store.profile(), store.seen(), now)
+        store.add_articles([item for item, _ in picks])
+        rows = store.plan(day, picks)
+    sent = 0
+    for row in rows:
+        if row["state"] == "sent":
+            continue
+        if row["state"] in ("sending", "uncertain"):
+            raise ValueError(f"Delivery {day}/{row['slot']} is uncertain; inspect Telegram "
+                             "and resolve it before retrying (see docs/setup.md)")
+        if not store.claim(day, row["slot"]):
+            raise ValueError("Another digest process claimed this delivery; stopping")
+        item = Article.from_dict(json.loads(row["payload"]))
+        try:
+            result = telegram.call("sendMessage", chat_id=owner,
+                                   text=render_card(item, row["kind"], row["slot"], now),
+                                   parse_mode="HTML", link_preview_options={"is_disabled": True},
+                                   reply_markup=keyboard(item.id))
+            if not isinstance(result, dict) or type(result.get("message_id")) is not int:
+                raise RemoteError("Telegram did not confirm the delivered message ID")
+        except RemoteError as error:
+            store.finish(day, row["slot"], "queued" if error.definite else "uncertain")
+            raise
+        store.finish(day, row["slot"], "sent", result["message_id"])
+        sent += 1
+        pause(1.1)
+    return sent
+
+
+def owner_message(message, owner):
+    if not isinstance(message, dict):
+        return False
+    chat, sender = message.get("chat"), message.get("from")
+    return (isinstance(chat, dict) and chat.get("type") == "private" and chat.get("id") == owner
+            and isinstance(sender, dict) and sender.get("id") == owner)
+
+
+def handle_update(update, store, telegram, owner):
+    if not isinstance(update, dict):
+        return
+    callback = update.get("callback_query")
+    if isinstance(callback, dict):
+        sender, message = callback.get("from"), callback.get("message")
+        if not isinstance(sender, dict) or sender.get("id") != owner or not isinstance(message, dict):
+            return
+        chat = message.get("chat")
+        if not isinstance(chat, dict) or chat.get("type") != "private" or chat.get("id") != owner:
+            return
+        data = callback.get("data")
+        match = re.fullmatch(r"vote:([0-9a-f]{20}):(-1|1)", data) if isinstance(data, str) else None
+        callback_id = callback.get("id")
+        if not match or not isinstance(callback_id, str) or not 1 <= len(callback_id) <= 200:
+            return
+        item_id, value = match.groups()
+        if not store.was_delivered(item_id, message.get("message_id")):
+            return
+        store.vote(item_id, int(value))
+        text = "👍 Saved — more like this." if value == "1" else "👎 Saved — fewer like this."
+        telegram.call("answerCallbackQuery", callback_query_id=callback_id, text=text)
+        return
+    message = update.get("message")
+    if not owner_message(message, owner):
+        return
+    text = message.get("text", "")
+    if not isinstance(text, str):
+        return
+    command = text.split(maxsplit=1)[0].split("@")[0] if text.strip() else ""
+    if command in ("/start", "/help"):
+        telegram.call("sendMessage", chat_id=owner, text=(
+            "TechScout is ready. Each day at 9 AM Tehran time: 3 matched picks and 2 discoveries. "
+            "Tap 👍 or 👎 on each card to teach me your taste. You can change your vote; "
+            "repeated taps count once. Unrated cards stay neutral. "
+            "Daily delivery requires the VPS timer to be enabled."))
+
+
+def listen(store, telegram, owner):
+    store.bind_owner(owner)
+    webhook = telegram.call("getWebhookInfo")
+    if not isinstance(webhook, dict) or webhook.get("url"):
+        raise ValueError("This bot has a webhook or invalid configuration; use a fresh bot "
+                         "or remove its webhook before starting this listener")
+    print("Listening for owner commands and votes. Press Ctrl+C to stop.", flush=True)
+    while True:
+        try:
+            updates = telegram.call("getUpdates", offset=int(store.get_meta("offset", "0")),
+                                    timeout=30, allowed_updates=["message", "callback_query"])
+            if not isinstance(updates, list):
+                raise RemoteError("Telegram returned an invalid update list")
+            for update in updates:
+                if not isinstance(update, dict) or type(update.get("update_id")) is not int:
+                    continue
+                if update["update_id"] < int(store.get_meta("offset", "0")):
+                    continue
+                handle_update(update, store, telegram, owner)
+                store.set_meta("offset", update["update_id"] + 1)
+        except RemoteError as error:
+            print(f"Listener: {error}; retrying in {error.retry_after}s", flush=True)
+            time.sleep(error.retry_after)
