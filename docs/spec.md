@@ -30,7 +30,31 @@ explanation. This authorization covers local implementation without another spec
   remain unknown: a repository license does not establish a hosted service's price.
 - No paid infrastructure, AI API, long articles, dashboard, multi-user service, or direct X scraper.
 
-## Technology and boundaries
+## Shared channel extension — 2026-12-10
+
+Owner created @techScoutt and made the bot an administrator; read-only Bot API checks confirm
+posting permission. Owner chose a separate shared feed: everyone sees the same five English
+cards (three core-interest picks, two discoveries), independent of private votes and history.
+
+- Add channel-check, channel-preview and channel-digest commands. Preview sends nothing; posting
+  requires validated channel identity and current bot posting rights. Keep private commands intact.
+- Use a separate SQLite file with the same schema and a bound numeric channel ID. Reject private
+  database reuse or a different destination; preserve existing owner data without schema migration.
+- Public cards retain source explanations, term notes and links. Community feedback uses Telegram
+  reactions; private Like/Neutral/Dislike buttons remain owner-only. No subscriber profiles or
+  community-learning implementation in this slice. No subscriber identifiers are collected.
+- Reuse durable delivery/uncertain-send/no-repeat protections. Public sends must confirm the target
+  channel as well as message ID. Existing manual resolve works when pointed at the channel database.
+- Add optional 09:00 Tehran channel service/timer templates. Do not access the paused VPS.
+- Acceptance: isolated tests for permissions, routing, separate profiles/history, errors/restarts,
+  private callback isolation and preview; actual channel permission check. First live publication
+  should use a concrete reviewed preview. New subscribers can browse channel posts already published;
+  old private conversations are not automatically imported into the public archive.
+
+Other proposed improvements remain optional ideas, not requirements for this extension.
+See [channel setup](channel.md) and the [shared-feed decision](decisions/0002-shared-channel.md).
+
+## Technology and boundaries (private bot and shared publisher)
 
 Python 3.11+ standard library: urllib for HTTPS, XML/HTML parsers for feeds, sqlite3 for durable
 state, unittest for checks. No Python dependencies. Long polling receives Telegram commands and
@@ -96,7 +120,7 @@ Selected documentation enriches their descriptions; local glossary notes explain
 SQLite records the daily plan and delivery state before Telegram sends. The separate polling listener
 validates owner callbacks, updates votes and persists its cursor. Details: [runtime decision](decisions/0001-single-owner-runtime.md).
 
-Windows/Python 3.14.0: 68 tests, offline smoke and compilation verified 2026-12-10. Hosted CI also
+Windows/Python 3.14.0: 88 tests, offline smoke and compilation verified 2026-12-10. Earlier hosted CI also
 passed on Linux/Windows with Python 3.11 and 3.14 (commit db8e141). Python 3.11+ is the intended
 minimum; other interpreter versions and the actual Linux/systemd host await compatibility checks.
 There are no runtime dependencies to install or lock; run directly from the source checkout.
@@ -108,6 +132,8 @@ There are no runtime dependencies to install or lock; run directly from the sour
 | `TELEGRAM_BOT_TOKEN` | Authenticate live Telegram commands | Required for live bot operations; no default. Windows user env locally; memory-only user-manager env in current VPS guide. Never record the value. |
 | `TECHSCOUT_OWNER_ID` | Bind live operations to the owner | Positive Telegram numeric user ID, not a phone number; no default. |
 | `TECHSCOUT_DB` | SQLite state location | `data/techscout.sqlite3`; `--db` can override. VPS units use the state path documented in the runbook. |
+| `TECHSCOUT_CHANNEL` | Public destination | Required for channel commands; @username or negative numeric channel ID. Not a secret. |
+| `TECHSCOUT_CHANNEL_DB` | Independent public state | `data/channel.sqlite3`; `--channel-db` can override. Must differ from the private database. |
 
 SQLite stores owner/chat identity, votes, topic/keyword preferences, selected source metadata,
 poll cursor and delivery history so feedback persists and URLs are not resent. It contains no bot

@@ -12,6 +12,7 @@ from contextlib import closing
 from datetime import date, datetime, timezone
 
 from .bot import Telegram, deliver_digest, listen, owner_message, render_card
+from .channel import run_channel
 from .demo import run_demo
 from .descriptions import prepare_digest
 from .model import tehran_day
@@ -59,13 +60,20 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description="Your personal Telegram technology scout")
     parser.add_argument("--db", default=os.environ.get("TECHSCOUT_DB", "data/techscout.sqlite3"),
                         help="SQLite path (or TECHSCOUT_DB environment variable)")
+    parser.add_argument("--channel-db", default=os.environ.get("TECHSCOUT_CHANNEL_DB", "data/channel.sqlite3"),
+                        help="Separate public-channel SQLite path")
+    parser.add_argument("--channel", default=os.environ.get("TECHSCOUT_CHANNEL", ""),
+                        help="Public channel @username or numeric ID")
     commands = parser.add_subparsers(dest="command", required=True)
     for name, description in {
         "demo": "Offline smoke check with fictional data; no token needed",
         "preview": "Collect real public sources and print picks; send nothing",
         "identify": "Find your Telegram user ID; requires token only",
-        "listen": "Receive owner commands and like/dislike feedback",
+        "listen": "Receive owner commands and Like/Neutral/Dislike feedback",
         "digest": "Send today's five cards; reruns avoid duplicates",
+        "channel-check": "Check channel posting permission; send nothing",
+        "channel-preview": "Preview the independent shared feed; send nothing",
+        "channel-digest": "Publish today's five shared channel cards",
     }.items():
         commands.add_parser(name, help=description)
     resolve = commands.add_parser("resolve", help="Manually resolve an uncertain delivery")
@@ -78,6 +86,10 @@ def main(argv=None):
         if args.command == "demo":
             run_demo()
             return 0
+        if args.command.startswith("channel-"):
+            if args.command == "channel-preview":
+                return run_channel(args)
+            return run_channel(args, Telegram(os.environ.get("TELEGRAM_BOT_TOKEN", "")), get_owner())
         telegram = None
         owner = None
         if args.command in ("identify", "listen", "digest"):
@@ -87,13 +99,16 @@ def main(argv=None):
                 return 0
             owner = get_owner()
         with closing(Store(args.db)) as store:
+            if args.command != "resolve":
+                store.require_private()
             if owner is not None:
                 store.bind_owner(owner)
             if args.command == "listen":
                 listen(store, telegram, owner)
             elif args.command == "resolve":
                 store.resolve(args.day.isoformat(), args.slot, args.action)
-                print("Delivery resolved. Run digest again to resume today's queued cards.")
+                resume = "channel-digest" if store.is_channel else "digest"
+                print(f"Delivery resolved. Run {resume} again to resume today's queued cards.")
             else:
                 now = datetime.now(timezone.utc)
                 if args.command == "preview" or not store.deliveries(tehran_day(now)):

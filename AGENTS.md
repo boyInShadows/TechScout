@@ -13,7 +13,11 @@
 - Follow [shared rules](D:/tools/agents-shared/SHARED-RULES.md), workspace instructions, and the
   [shadowBrain policy router](D:/coding/SecondBrain/shadowBrain/docs/project-rules.md).
   Load only relevant rule modules and skill-guide rows; capture important outcomes without secrets.
-- Single-owner Telegram bot; preserve the confirmed intent in [the specification](docs/spec.md).
+- Single-owner Telegram bot with an owner-operated public channel; preserve the confirmed intent
+  in [the specification](docs/spec.md). Keep channel/private state, history and feedback separate;
+  public publishing and recovery are described in [docs/channel.md](docs/channel.md).
+- Current holds: VPS work waits for the owner to restore access; first channel publication is
+  preview-only at the owner's request (2026-12-10). Do not publish or enable its timer until resumed.
 - Use [docs/pending.md](docs/pending.md) as the sole current task queue. The
   [plan](docs/plan.md) summarizes milestones; record notable changes in the established
   [docs/CHANGELOG.md](docs/CHANGELOG.md) and verification in [the task log](docs/task-log.md).

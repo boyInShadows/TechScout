@@ -18,7 +18,8 @@ class DemoTelegram:
     def call(self, method, **payload):
         if method == "sendMessage":
             self.cards.append(payload)
-            return {"message_id": len(self.cards)}
+            return {"message_id": len(self.cards), "chat": {
+                "id": payload["chat_id"], "type": "channel" if payload["chat_id"] < 0 else "private"}}
         if method == "answerCallbackQuery":
             return True
         raise AssertionError(f"Unexpected demo operation: {method}")
@@ -73,11 +74,26 @@ def run_demo():
         assert store.profile() == {}
         assert store.seen() == seen
         assert deliver_digest(store, telegram, 123, now, pause=lambda _: None) == 0
+        store.vote(item.id, 1)
+        private_profile = store.profile()
+        channel = Store(":memory:")
+        try:
+            channel.add_articles(items)
+            shared = DemoTelegram()
+            assert deliver_digest(channel, shared, 123, now, channel_id=-100123,
+                                  pause=lambda _: None) == 5
+            assert deliver_digest(channel, shared, 123, now, channel_id=-100123) == 0
+            assert all("reply_markup" not in card for card in shared.cards)
+            assert channel.profile() == {}
+            assert store.profile() == private_profile
+            assert store.seen() == seen
+        finally:
+            channel.close()
         for card in telegram.cards:
             print(plain_text(card["text"]))
             print()
         print("Smoke passed: 5 fictional cards (3 matched + 2 discoveries), no duplicate "
-              "delivery, like/dislike replacement and neutral reset, isolated SQLite; "
+              "delivery, like/dislike replacement and neutral reset, independent channel, isolated SQLite; "
               "no network or credentials.")
     finally:
         store.close()

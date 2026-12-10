@@ -58,6 +58,33 @@ class Store:
                                 "DO UPDATE SET payload=excluded.payload",
                                 [(item.id, json.dumps(item.to_dict())) for item in items])
 
+    @property
+    def is_channel(self):
+        return self.get_meta("channel_role") is not None or self.get_meta("channel_id") is not None
+
+    def require_private(self):
+        if self.is_channel:
+            raise ValueError("Use the private bot database; this database belongs to a channel")
+
+    def require_channel(self):
+        if not self.is_channel and self.db.execute(
+                "SELECT EXISTS(SELECT 1 FROM votes) OR EXISTS(SELECT 1 FROM deliveries)").fetchone()[0]:
+            raise ValueError("Use a separate channel database; this file contains private history")
+
+    def bind_channel(self, channel_id=None):
+        if channel_id is not None and (type(channel_id) is not int or not -(2**63) <= channel_id < 0):
+            raise ValueError("Channel ID must be a negative Telegram chat ID")
+        with self.db:
+            self.db.execute("BEGIN IMMEDIATE")
+            self.require_channel()
+            self.db.execute("INSERT OR IGNORE INTO metadata VALUES ('channel_role', 'public')")
+            if channel_id is None:
+                return
+            self.db.execute("INSERT OR IGNORE INTO metadata VALUES ('channel_id', ?)",
+                            (str(channel_id),))
+            if self.get_meta("channel_id") != str(channel_id):
+                raise ValueError("Database belongs to a different channel; use a separate database")
+
     def articles(self):
         return [Article.from_dict(json.loads(row[0]))
                 for row in self.db.execute("SELECT payload FROM articles ORDER BY id")]
@@ -66,6 +93,7 @@ class Store:
         return {row[0] for row in self.db.execute("SELECT article_id FROM deliveries")}
 
     def vote(self, article_id, value):
+        self.require_private()
         if type(value) is not int or value not in (-1, 0, 1):
             raise ValueError("Vote must be -1, 0 or 1")
         with self.db:

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added an independent shared-channel publisher with permission checks, no-send preview, public
+  state/destination guards and existing durable no-repeat delivery. Private preferences remain
+  separate; channel cards use core/discovery labels and native community reactions.
+- Added optional channel timer/service templates and a proposal list; VPS work stays on hold.
 - Added 😐 Neutral beside Like/Dislike: clears an earlier vote with zero topic/keyword influence
   while preserving other ratings and no-repeat history. Existing databases need no migration.
 - Verified a protected SQLite backup and isolated restore before VPS migration; documented recovery

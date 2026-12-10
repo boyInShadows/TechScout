@@ -3,6 +3,10 @@
 Templates assume **Linux, Python 3.11+, systemd, and a regular non-root SSH account**. We have not
 checked your VPS yet. First check `python3 --version`, `systemctl --version`, and
 `systemctl --user status`. Do not replace existing Python installations or other hosted apps.
+
+The optional shared-channel publisher has a separate database and service/timer; see
+[channel setup](channel.md). First channel publication is on hold at the owner's request.
+Do not install/enable its timer as part of private-bot setup until the owner resumes publishing.
 Keep the server's clock synchronized and confirm outgoing access to Telegram, GitHub, and hnrss.org.
 
 ## Copy and check the project

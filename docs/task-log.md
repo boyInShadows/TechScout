@@ -205,3 +205,29 @@
   interactions; take a fresh snapshot before eventual migration. Updated help/setup/spec/runbook.
 - Remaining: owner restores VPS access, then prerequisites and reboot-secret choice, fresh state
   migration/host restore and real 09:00 delivery/recovery acceptance. Reddit/X remains deferred.
+
+### Shared channel publisher and improvement proposals — 2026-12-10
+
+- Owner created @techScoutt and chose a separate shared feed over publishing personal picks.
+  Read-only Bot API calls confirmed a channel and this bot's administrator/posting permission.
+- Added channel-check, channel-preview and channel-digest. Public state uses a separate file,
+  explicit public role and numeric channel binding; reuse/retargeting/private callbacks and
+  voting against channel state fail safely. Shared picks use core-interest defaults, not private
+  weights. Same rendered explanations/term notes; no private rating buttons or subscriber profiles.
+- Reused the durable delivery loop, preserving private behavior. Public success validates both
+  message ID and destination; failures remain queued/uncertain and require deliberate recovery.
+  Generic resolve reports the appropriate resume command when pointed at channel state.
+- Test-first channel checks initially failed against unsupported routing; an extra failing check
+  caught preview state being usable for private voting, fixed by marking public role on preview.
+  Verified 88 tests with warnings treated as errors, offline smoke (including independent channel
+  delivery, private-profile isolation and no repeats), and compilation. Evidence:
+  docs/artifacts/channel-red.txt, channel-role-red.txt, channel-tests.txt and channel-demo.txt.
+- Configured non-secret TECHSCOUT_CHANNEL in Windows user env. Real implemented channel-check
+  passes. Real preview collected 122 candidates with zero source warnings; no sends or delivery
+  reservations. Owner explicitly selected keep-preview-for-now: no channel post or channel timer
+  activation authorized until they resume. Preview evidence: docs/artifacts/channel-live-preview.txt.
+- Added optional channel user-service/timer templates for 09:00 Tehran, not installed or host-tested.
+  VPS work remains on hold; no SSH retries, server changes or subscriber data collection.
+- Documented the accepted design, configuration/recovery and 16 optional improvement ideas.
+  Optional ideas are not required tasks. Native public posting and actual timer acceptance remain
+  pending owner publication approval and VPS availability; private bot remains owner-only.

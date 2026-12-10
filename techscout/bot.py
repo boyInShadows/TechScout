@@ -21,7 +21,7 @@ class Telegram:
 
     def call(self, method, **payload):
         if method not in {"sendMessage", "getUpdates", "getMe", "getWebhookInfo",
-                          "answerCallbackQuery", "editMessageReplyMarkup"}:
+                          "answerCallbackQuery", "editMessageReplyMarkup", "getChat", "getChatMember"}:
             raise ValueError("Unsupported Telegram operation")
         body = request(f"https://api.telegram.org/bot{self._token}/{method}", payload=payload,
                        timeout=45 if method == "getUpdates" else 30)
@@ -79,13 +79,18 @@ def render_card(item, kind, slot, now):
     return card
 
 
-def deliver_digest(store, telegram, owner, now=None, *, pause=time.sleep):
+def deliver_digest(store, telegram, owner, now=None, *, pause=time.sleep, channel_id=None):
     now = now or datetime.now(timezone.utc)
     day = tehran_day(now)
+    if channel_id is None:
+        store.require_private()
+    else:
+        store.bind_channel(channel_id)
     store.bind_owner(owner)
     rows = store.deliveries(day)
     if not rows:
-        picks = prepare_digest(store.articles(), store.profile(), store.seen(), now)
+        profile = store.profile() if channel_id is None else {}
+        picks = prepare_digest(store.articles(), profile, store.seen(), now)
         store.add_articles([item for item, _ in picks])
         rows = store.plan(day, picks)
     sent = 0
@@ -99,12 +104,19 @@ def deliver_digest(store, telegram, owner, now=None, *, pause=time.sleep):
             raise ValueError("Another digest process claimed this delivery; stopping")
         item = Article.from_dict(json.loads(row["payload"]))
         try:
-            result = telegram.call("sendMessage", chat_id=owner,
-                                   text=render_card(item, row["kind"], row["slot"], now),
-                                   parse_mode="HTML", link_preview_options={"is_disabled": True},
-                                   reply_markup=keyboard(item.id))
+            kind = "Core" if channel_id is not None and row["kind"] == "Matched" else row["kind"]
+            payload = {"chat_id": owner if channel_id is None else channel_id,
+                       "text": render_card(item, kind, row["slot"], now),
+                       "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}}
+            if channel_id is None:
+                payload["reply_markup"] = keyboard(item.id)
+            result = telegram.call("sendMessage", **payload)
             if not isinstance(result, dict) or type(result.get("message_id")) is not int:
                 raise RemoteError("Telegram did not confirm the delivered message ID")
+            if channel_id is not None:
+                chat = result.get("chat")
+                if not isinstance(chat, dict) or chat.get("id") != channel_id or chat.get("type") != "channel":
+                    raise RemoteError("Telegram did not confirm the destination channel")
         except RemoteError as error:
             store.finish(day, row["slot"], "queued" if error.definite else "uncertain")
             raise
@@ -123,7 +135,7 @@ def owner_message(message, owner):
 
 
 def handle_update(update, store, telegram, owner):
-    if not isinstance(update, dict):
+    if not isinstance(update, dict) or store.is_channel:
         return
     callback = update.get("callback_query")
     if isinstance(callback, dict):
@@ -164,6 +176,7 @@ def handle_update(update, store, telegram, owner):
 
 
 def listen(store, telegram, owner):
+    store.require_private()
     store.bind_owner(owner)
     webhook = telegram.call("getWebhookInfo")
     if not isinstance(webhook, dict) or webhook.get("url"):

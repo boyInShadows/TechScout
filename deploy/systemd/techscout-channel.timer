@@ -1,0 +1,11 @@
+[Unit]
+Description=TechScout shared channel at 09:00 Tehran time
+
+[Timer]
+OnCalendar=*-*-* 09:00:00 Asia/Tehran
+AccuracySec=1s
+Persistent=true
+Unit=techscout-channel.service
+
+[Install]
+WantedBy=timers.target

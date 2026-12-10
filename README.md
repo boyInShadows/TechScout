@@ -11,6 +11,12 @@ security, developer tools, and databases. Mostly GitHub projects, plus Show HN d
 09:00 delivery while the PC is off still needs VPS setup and acceptance. See the
 [pending tasks](docs/pending.md) and [changelog](docs/CHANGELOG.md).
 
+The [shared-channel publisher](docs/channel.md) can send an independent five-card feed to
+[@techScoutt](https://t.me/techScoutt), giving new subscribers a browseable archive. Private votes
+remain personal. The first batch is preview-only at the owner's request. Check, preview or publish
+with `channel-check`, `channel-preview` and `channel-digest`; these use a separate state file.
+[Optional improvement ideas](docs/ideas.md).
+
 ## Try it without a bot
 
 Python 3.11 or newer is required. There is nothing to install.
