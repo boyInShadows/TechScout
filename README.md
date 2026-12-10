@@ -21,6 +21,10 @@ Public visitors get an archive link from `/start`, `/help` or `/archive` while t
 Personal recommendations and votes remain owner-only. `python -m techscout guide-preview`
 prints the proposed pinned guide; actual publication/pinning remains on hold.
 
+`python -m techscout backfill-preview` reviews older confirmed discoveries for possible channel
+backfill, with optional candidate IDs and `--limit`. It reads both histories without changing
+them, uses no network/token, and does not publish. See [backfill review](docs/channel.md#review-older-discoveries-for-backfill).
+
 ## Try it without a bot
 
 Python 3.11 or newer is required. There is nothing to install.

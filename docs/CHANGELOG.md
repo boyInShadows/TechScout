@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added offline, read-only backfill preview with bounded lists and explicit selection IDs.
+  Excludes private ratings/chat data, unconfirmed sends and channel-reserved items; never posts.
 - Added public private-chat welcome/archive links while keeping personal votes owner-only.
 - Added no-send guide preview and explicit pinning of an existing reviewed guide message, with
   channel permission checks. Publication/pinning remains held; no public post created.

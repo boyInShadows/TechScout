@@ -247,3 +247,23 @@
 - Guide draft describes planned rather than active scheduling. Public /start behavior tested with
   fake guest updates; native owner /archive test uses one temporary listener. Publication remains
   preview-only; backfill is the next sequence item and must also stay unpublished while held.
+
+### I02 selected-history backfill preview — 2026-12-10
+
+- Added backfill-preview with optional stable source-URL IDs and bounded --limit (1–50).
+  Source/destination SQLite connections use mode=ro; missing files are not created. Only
+  confirmed private deliveries with public GitHub/Show HN article payloads are eligible.
+- All channel reservations, including uncertain sends, are excluded. Explicit IDs preserve
+  order, deduplicate and fail clearly if unavailable; default scan is bounded to 500 confirmed
+  records. No ratings, chats, private send timestamps or message IDs are printed; stored public
+  source dates remain visible. No network, credentials, imports, reservations or sends.
+- Test-first checks initially failed because the command did not exist. Now 103 tests pass with
+  warnings as errors, plus offline smoke/compilation. Tests exercise full CLI plus real isolated
+  SQLite, read-only byte preservation, explicit selection and privacy/role/path/error guards.
+  Evidence: docs/artifacts/backfill-red.txt, backfill-green.txt and backfill-tests.txt.
+- Real CLI preview produced ten candidates in docs/artifacts/backfill-live-preview.txt, with
+  both actual database file hashes unchanged. No live Telegram/VPS operation. Graph metadata
+  freshness was uncertain; affected source/DDL read directly after graph lookup/coverage check.
+- I02 preview is complete; actual import/posting remains a future implementation after owner
+  approval under task 6. Next ordered improvement is I03 topic hashtags/index. Both existing
+  publication and VPS holds remain in force.

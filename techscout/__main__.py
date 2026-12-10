@@ -20,6 +20,7 @@ from .network import RemoteError
 from .sources import collect
 from .store import Store
 from .welcome import channel_guide
+from .backfill import preview_backfill
 
 
 def get_owner():
@@ -80,6 +81,9 @@ def main(argv=None):
         commands.add_parser(name, help=description)
     pin = commands.add_parser("channel-pin-guide", help="Pin an explicitly selected existing guide post")
     pin.add_argument("message_id", type=int, help="ID of the reviewed guide already posted in the channel")
+    backfill = commands.add_parser("backfill-preview", help="Review confirmed older discoveries; no sends or writes")
+    backfill.add_argument("ids", nargs="*", help="Optional public candidate IDs from an earlier preview")
+    backfill.add_argument("--limit", type=int, default=10, help="Maximum preview cards, from 1 to 50")
     resolve = commands.add_parser("resolve", help="Manually resolve an uncertain delivery")
     resolve.add_argument("day", type=date.fromisoformat)
     resolve.add_argument("slot", type=int, choices=range(1, 6))
@@ -87,6 +91,8 @@ def main(argv=None):
                          help="Inspect Telegram first; retry can duplicate an already delivered card")
     args = parser.parse_args(argv)
     try:
+        if args.command == "backfill-preview":
+            return preview_backfill(args.db, args.channel_db, args.ids, args.limit)
         if args.command == "guide-preview":
             print(channel_guide())
             return 0

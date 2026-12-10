@@ -70,6 +70,34 @@ Only public content is posted. There are no private-vote callback buttons on cha
 enable/manage native reactions in Telegram's channel settings if desired. Subscriber identifiers
 are not collected by this publisher. Existing private messages are not automatically backfilled.
 
+## Review older discoveries for backfill
+
+```powershell
+python -m techscout backfill-preview
+```
+
+This offline command opens existing histories read-only, needs no Telegram token, and prints up
+to ten previously confirmed public discoveries. It excludes unconfirmed/skipped sends, non-public
+source types, and every item already reserved or posted in the channel. It does not show private
+ratings, chat IDs, message IDs or private delivery dates. Candidate IDs identify source URLs.
+
+Choose IDs from that report to make a smaller review, in your chosen order:
+
+```powershell
+python -m techscout backfill-preview CANDIDATE_ID_1 CANDIDATE_ID_2
+```
+
+Replace the placeholders with actual 20-character IDs. `--limit` accepts 1–50 (default ten);
+explicit selections exceeding the limit are rejected. Default review scans at most 500 confirmed
+records; explicit IDs can select older records. Missing/stale selections fail rather than
+silently substituting another card. Source dates are original public dates, not private send dates.
+
+The preview creates no history database, copies no records, reserves nothing and never publishes.
+The report is not an approval or a frozen publication batch. Backfill sending remains held with
+task 6 until the owner resumes and reviews the selection. Actual import/publication is a later
+step; this command only prepares the selection. Private `--db` and public `--channel-db` select
+the respective history paths and must differ.
+
 ## Recovery and schedule
 
 Rerunning `channel-digest` resumes only queued slots and skips confirmed posts. An uncertain send

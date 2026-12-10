@@ -53,7 +53,7 @@ def keyboard(item_id):
     ]]}
 
 
-def render_card(item, kind, slot, now):
+def render_card(item, kind, slot, now, *, total=5):
     explanation = excerpt(item.details or item.summary) or plain_text(item.title)
     description = f"<b>What it does:</b> {html.escape(explanation)}"
     if item.use_case and not is_setup_note(item.use_case):
@@ -69,7 +69,7 @@ def render_card(item, kind, slot, now):
             date = f"Older gem · {date}"
     else:
         date = "Date unverified"
-    card = (f"<b>{slot}/5 · {kind}</b>\n<b>{html.escape(item.title)}</b>\n"
+    card = (f"<b>{slot}/{total} · {kind}</b>\n<b>{html.escape(item.title)}</b>\n"
             f"{description}\n\nPicked for: {html.escape(topics)}\n"
             f"{html.escape(item.source)} · {html.escape(date)}\n"
             f"{html.escape(item.pricing)}\n"
