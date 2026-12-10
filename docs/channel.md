@@ -21,7 +21,11 @@ $env:TECHSCOUT_CHANNEL = '@techScoutt'
 [Environment]::SetEnvironmentVariable('TECHSCOUT_CHANNEL', $env:TECHSCOUT_CHANNEL, 'User')
 python -m techscout channel-check
 python -m techscout channel-preview
-# Publishes today's five public cards:
+```
+
+When the owner resumes publication, run this separately to publish today's five public cards:
+
+```powershell
 python -m techscout channel-digest
 ```
 
@@ -47,9 +51,10 @@ stops for inspection. Use its actual date/slot and channel database, for example
 
 ```powershell
 python -m techscout --db data/channel.sqlite3 resolve 2026-12-10 2 skip
-# Use retry only after confirming that the post is absent from the channel.
-python -m techscout channel-digest
 ```
+
+Use `retry` only after confirming the post is absent. After resolving, deliberately run the
+channel publish command again when publication is authorized.
 
 The [VPS runbook](vps.md) applies to both state files. Optional
 `deploy/systemd/techscout-channel.service` and `.timer` target 09:00 Asia/Tehran; import
