@@ -66,11 +66,14 @@ class Store:
         return {row[0] for row in self.db.execute("SELECT article_id FROM deliveries")}
 
     def vote(self, article_id, value):
-        if type(value) is not int or value not in (-1, 1):
-            raise ValueError("Vote must be -1 or 1")
+        if type(value) is not int or value not in (-1, 0, 1):
+            raise ValueError("Vote must be -1, 0 or 1")
         with self.db:
-            self.db.execute("INSERT INTO votes VALUES (?, ?) ON CONFLICT(article_id) "
-                            "DO UPDATE SET value=excluded.value", (article_id, value))
+            if value == 0:
+                self.db.execute("DELETE FROM votes WHERE article_id=?", (article_id,))
+            else:
+                self.db.execute("INSERT INTO votes VALUES (?, ?) ON CONFLICT(article_id) "
+                                "DO UPDATE SET value=excluded.value", (article_id, value))
 
     def profile(self):
         totals, counts = Counter(), Counter()

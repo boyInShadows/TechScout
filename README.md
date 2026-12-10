@@ -1,7 +1,8 @@
 # TechScout
 
 Your personal Telegram scout: **five short English discoveries at 9 AM Tehran time**.
-Three follow your interests; two explore something different. Tap 👍 or 👎 to improve future picks.
+Three follow your interests; two explore something different. Rate each with 👍 Like,
+😐 Neutral or 👎 Dislike.
 
 Starts with websites, AI tools, automation, and mobile apps. Discovery also includes hardware,
 security, developer tools, and databases. Mostly GitHub projects, plus Show HN discoveries.
@@ -38,6 +39,10 @@ The bot remembers the topics and words in posts you like or dislike, then adjust
 It starts with your chosen interests. Repeated taps count once, changing your vote replaces it,
 and ignoring a post does not count as a dislike. It is a small preference system, not a trained
 AI model. Its two discovery slots remain available for unfamiliar topics.
+
+**😐 Neutral** means “okay, but no preference”: it clears any earlier like/dislike for that post
+without rewarding or penalizing its topics. Other ratings remain, and the post stays in the
+no-repeat history. You can later change Neutral to Like or Dislike.
 
 Cards explain **what the project does** in up to three source sentences and show **a practical use
 case** when its documentation provides one. Selected GitHub projects get public README excerpts;

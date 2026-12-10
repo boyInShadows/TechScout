@@ -21,8 +21,11 @@ explanation. This authorization covers local implementation without another spec
 - Description cleanup omits recognizable slogans/superlatives and key-entry settings posing as
   practical examples. Local API endpoint text is retained; missing-code lead-ins are omitted.
 - Prioritize fresh updates; older gems have their age/date labeled. Do not repeat delivered URLs.
-- Votes gradually change topic/keyword rankings. Repeated taps do not multiply a vote; changing
-  a vote replaces it. Unrated posts are neutral. Discovery remains part of every digest.
+- Like/dislike votes gradually change topic/keyword rankings. Repeated taps do not multiply a
+  vote; changing a vote replaces it. Explicit 😐 Neutral removes that post's earlier vote, adding
+  no positive or negative weight and preserving its delivery/no-repeat record. Unrated posts
+  have the same zero influence. No database migration or separate neutral record is needed.
+  Discovery remains part of every digest.
 - Mostly free/open-source discoveries; useful paid tools allowed when labeled. Unknown prices
   remain unknown: a repository license does not establish a hosted service's price.
 - No paid infrastructure, AI API, long articles, dashboard, multi-user service, or direct X scraper.
@@ -64,7 +67,7 @@ python -m techscout digest
 `techscout/`: application; `tests/`: isolated tests/fixtures; `deploy/`: systemd templates;
 `docs/`: setup, plan, task log, sources; `docs/artifacts/`: generated verification output;
 `data/`: ignored local SQLite state. Use clear names, small functions, explicit exceptions.
-Example: `if value not in (-1, 1): raise ValueError("Vote must be -1 or 1")`.
+Example: `if value not in (-1, 0, 1): raise ValueError("Vote must be -1, 0 or 1")`.
 
 ## Acceptance and tests
 

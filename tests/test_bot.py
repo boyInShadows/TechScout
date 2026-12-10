@@ -7,7 +7,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from unittest.mock import patch
 
-from techscout.bot import Telegram, deliver_digest, handle_update, listen, render_card
+from techscout.bot import Telegram, deliver_digest, handle_update, keyboard, listen, render_card
 from techscout.model import Article
 from techscout.network import RemoteError
 from techscout.ranking import select_digest
@@ -57,7 +57,12 @@ class BotTests(unittest.TestCase):
         sends = [payload for method, payload in self.telegram.calls if method == "sendMessage"]
         self.assertEqual(len(sends), 5)
         self.assertEqual(sum("Discovery" in card["text"] for card in sends), 2)
-        self.assertTrue(all(len(card["reply_markup"]["inline_keyboard"][0]) == 2 for card in sends))
+        for card in sends:
+            buttons = card["reply_markup"]["inline_keyboard"][0]
+            self.assertEqual([button["text"] for button in buttons],
+                             ["👍 Like", "😐 Neutral", "👎 Dislike"])
+            self.assertEqual([button["callback_data"].rsplit(":", 1)[1] for button in buttons],
+                             ["1", "0", "-1"])
         self.assertTrue(all(row["state"] == "sent" for row in self.store.deliveries("2026-12-07")))
 
     def test_only_owner_and_original_message_can_change_votes(self):
@@ -86,6 +91,58 @@ class BotTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "uncertain"):
             self.send()
         self.assertEqual(self.telegram.calls, [])
+
+    def test_neutral_clears_previous_vote_without_allowing_redelivery(self):
+        self.send()
+        item_id = self.store.deliveries("2026-12-07")[0]["article_id"]
+        seen = self.store.seen()
+        for previous in ("1", "-1"):
+            with self.subTest(previous=previous):
+                handle_update(callback(item_id, value=previous), self.store, self.telegram, 123)
+                self.assertTrue(self.store.profile())
+                handle_update(callback(item_id, value="0"), self.store, self.telegram, 123)
+                self.assertEqual(self.store.profile(), {})
+                method, payload = self.telegram.calls[-1]
+                self.assertEqual(method, "answerCallbackQuery")
+                self.assertIn("neutral", payload["text"].lower())
+                handle_update(callback(item_id, value="0"), self.store, self.telegram, 123)
+                self.assertEqual(self.store.profile(), {})
+        self.assertEqual(self.store.seen(), seen)
+        self.assertEqual(self.send(), 0)
+        handle_update(callback(item_id, value="1"), self.store, self.telegram, 123)
+        self.assertTrue(self.store.profile())
+
+    def test_neutral_cannot_clear_a_vote_from_another_user_or_message(self):
+        self.send()
+        item_id = self.store.deliveries("2026-12-07")[0]["article_id"]
+        handle_update(callback(item_id), self.store, self.telegram, 123)
+        before = self.store.profile()
+        for update in (callback(item_id, value="0", user=999),
+                       callback(item_id, value="0", chat=-123),
+                       callback(item_id, value="0", message=999),
+                       callback(item_id, value="00")):
+            handle_update(update, self.store, self.telegram, 123)
+            self.assertEqual(self.store.profile(), before)
+
+    def test_neutral_reset_survives_reopen_of_existing_database(self):
+        with tempfile.TemporaryDirectory() as folder:
+            path = Path(folder) / "state.sqlite3"
+            store = Store(path)
+            try:
+                store.add_articles(self.items)
+                deliver_digest(store, FakeTelegram(), 123, NOW, pause=lambda _: None)
+                item_id = store.deliveries("2026-12-07")[0]["article_id"]
+                store.vote(item_id, -1)
+                store.vote(item_id, 0)
+            finally:
+                store.close()
+            store = Store(path)
+            try:
+                self.assertEqual(store.profile(), {})
+                self.assertIn(item_id, store.seen())
+                self.assertEqual(deliver_digest(store, FakeTelegram(), 123, NOW), 0)
+            finally:
+                store.close()
 
     def test_explicit_rejection_can_be_retried_without_repeating_successes(self):
         self.telegram = FakeTelegram(fail_at=2, definite=True)
@@ -120,6 +177,14 @@ class BotTests(unittest.TestCase):
             with self.assertRaises(RemoteError) as caught:
                 Telegram(token).call("getMe")
         self.assertNotIn(token, str(caught.exception))
+
+    def test_existing_card_buttons_can_be_refreshed_without_resending_text(self):
+        markup = keyboard(self.items[0].id)
+        with patch("techscout.bot.request", return_value=b'{"ok":true,"result":true}') as request:
+            self.assertTrue(Telegram("123456:" + "x" * 35).call(
+                "editMessageReplyMarkup", chat_id=123, message_id=101, reply_markup=markup))
+        payload = request.call_args.kwargs["payload"]
+        self.assertEqual(payload, {"chat_id": 123, "message_id": 101, "reply_markup": markup})
 
     def test_start_replies_only_to_owner_in_private_chat(self):
         for user, chat, kind in ((999, 999, "private"), (123, -1, "group")):

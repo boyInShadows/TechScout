@@ -20,7 +20,8 @@ class Telegram:
         self._token = token
 
     def call(self, method, **payload):
-        if method not in {"sendMessage", "getUpdates", "getMe", "getWebhookInfo", "answerCallbackQuery"}:
+        if method not in {"sendMessage", "getUpdates", "getMe", "getWebhookInfo",
+                          "answerCallbackQuery", "editMessageReplyMarkup"}:
             raise ValueError("Unsupported Telegram operation")
         body = request(f"https://api.telegram.org/bot{self._token}/{method}", payload=payload,
                        timeout=45 if method == "getUpdates" else 30)
@@ -44,6 +45,7 @@ class Telegram:
 def keyboard(item_id):
     return {"inline_keyboard": [[
         {"text": "👍 Like", "callback_data": f"vote:{item_id}:1"},
+        {"text": "😐 Neutral", "callback_data": f"vote:{item_id}:0"},
         {"text": "👎 Dislike", "callback_data": f"vote:{item_id}:-1"},
     ]]}
 
@@ -132,7 +134,7 @@ def handle_update(update, store, telegram, owner):
         if not isinstance(chat, dict) or chat.get("type") != "private" or chat.get("id") != owner:
             return
         data = callback.get("data")
-        match = re.fullmatch(r"vote:([0-9a-f]{20}):(-1|1)", data) if isinstance(data, str) else None
+        match = re.fullmatch(r"vote:([0-9a-f]{20}):(-1|0|1)", data) if isinstance(data, str) else None
         callback_id = callback.get("id")
         if not match or not isinstance(callback_id, str) or not 1 <= len(callback_id) <= 200:
             return
@@ -140,7 +142,9 @@ def handle_update(update, store, telegram, owner):
         if not store.was_delivered(item_id, message.get("message_id")):
             return
         store.vote(item_id, int(value))
-        text = "👍 Saved — more like this." if value == "1" else "👎 Saved — fewer like this."
+        text = {"1": "👍 Saved — more like this.",
+                "0": "😐 Saved — neutral. No like or dislike counted.",
+                "-1": "👎 Saved — fewer like this."}[value]
         telegram.call("answerCallbackQuery", callback_query_id=callback_id, text=text)
         return
     message = update.get("message")
@@ -153,8 +157,9 @@ def handle_update(update, store, telegram, owner):
     if command in ("/start", "/help"):
         telegram.call("sendMessage", chat_id=owner, text=(
             "TechScout is ready. Each day at 9 AM Tehran time: 3 matched picks and 2 discoveries. "
-            "Tap 👍 or 👎 on each card to teach me your taste. You can change your vote; "
-            "repeated taps count once. Unrated cards stay neutral. "
+            "Tap 👍 Like, 😐 Neutral or 👎 Dislike. Neutral clears an earlier vote without "
+            "counting for or against the topic. You can change your vote; repeated taps count once. "
+            "Unrated cards stay neutral. "
             "Daily delivery requires the VPS timer to be enabled."))
 
 

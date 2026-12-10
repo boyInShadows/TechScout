@@ -66,10 +66,18 @@ def run_demo():
         handle_update(update, store, telegram, 123)
         item = Article.from_dict(json.loads(row["payload"]))
         assert all(store.profile()[feature] < 0 for feature in item.features)
+        seen = store.seen()
+        update["callback_query"]["data"] = f"vote:{row['article_id']}:0"
+        handle_update(update, store, telegram, 123)
+        handle_update(update, store, telegram, 123)
+        assert store.profile() == {}
+        assert store.seen() == seen
+        assert deliver_digest(store, telegram, 123, now, pause=lambda _: None) == 0
         for card in telegram.cards:
             print(plain_text(card["text"]))
             print()
         print("Smoke passed: 5 fictional cards (3 matched + 2 discoveries), no duplicate "
-              "delivery, like/dislike replacement, isolated SQLite; no network or credentials.")
+              "delivery, like/dislike replacement and neutral reset, isolated SQLite; "
+              "no network or credentials.")
     finally:
         store.close()

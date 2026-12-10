@@ -92,6 +92,10 @@ python -m techscout digest
 buttons; Telegram should show a short “Saved” message. Running `digest` again the same day sends
 only unfinished cards, not another full digest. If source quotas are exhausted, try later.
 
+Use 👍 Like for more similar picks, 👎 Dislike for fewer, and 😐 Neutral for “okay, no preference.”
+Neutral clears an earlier like/dislike on that post; it does not mark its topics as unwanted.
+It also keeps the post in no-repeat history. Leave the listener running while tapping buttons.
+
 Your PC is only for this first check. [Move to the VPS](vps.md) for daily delivery while it is off.
 
 ## If a send is uncertain

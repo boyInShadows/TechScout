@@ -112,6 +112,28 @@ class StoreTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "different owner"):
             self.store.bind_owner(456)
 
+    def test_neutral_preserves_other_ratings_and_is_idempotent(self):
+        item = article(1)
+        other = article(2, "websites", ("react", "model"))
+        self.store.add_articles([item, other])
+        self.store.vote(other.id, 1)
+        baseline = self.store.profile()
+        for previous in (None, 1, -1):
+            with self.subTest(previous=previous):
+                if previous is not None:
+                    self.store.vote(item.id, previous)
+                self.store.vote(item.id, 0)
+                self.assertEqual(self.store.profile(), baseline)
+                self.store.vote(item.id, 0)
+                self.assertEqual(self.store.profile(), baseline)
+
+    def test_vote_rejects_non_integer_or_out_of_range_values(self):
+        item = article(1)
+        self.store.add_articles([item])
+        for value in (True, False, "0", None, 2, -2, 0.0):
+            with self.subTest(value=value), self.assertRaises(ValueError):
+                self.store.vote(item.id, value)
+
     def test_real_saved_votes_change_future_matched_picks(self):
         rated = article(99)
         candidates = [article(1), article(2, "websites", ("vue",)), article(3, "ai"),

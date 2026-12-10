@@ -82,7 +82,7 @@ systemctl --user start techscout-digest.service
 journalctl --user -u techscout-listener.service -u techscout-digest.service -n 40 --no-pager
 ```
 
-Check five cards, the 3+2 labels, source links, and both vote buttons. The digest starts at 09:00;
+Check five cards, the 3+2 labels, source links, and all three feedback buttons. The digest starts at 09:00;
 source collection takes additional seconds. `Persistent=true` catches one missed timer run when
 the timer becomes available again. Outages can delay or prevent delivery; a failed digest needs
 review/retry, and an ambiguous send needs the documented manual resolution.

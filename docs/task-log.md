@@ -183,3 +183,25 @@
 - Recorded compatible rollback and migration instructions. Local backup is complete; transfer,
   VPS restore, reboot-secret strategy and actual 09:00 delivery remain unverified. A new snapshot
   is needed if local votes/deliveries change after this checkpoint.
+
+### Neutral feedback — 2026-12-10
+
+- Owner confirmed ParsianStore SSH also fails locally and will check later. VPS work remains
+  waiting for their return; no further SSH retries or server changes in this feature task.
+- Added 😐 Neutral between Like/Dislike with callback value 0. Store.vote validates -1/0/1;
+  neutral deletes that post's rating, removing its topic/keyword contribution without diluting
+  other ratings. Delivery history remains intact. No schema migration, dependency or paid API.
+- Test-first verification: new keyboard/reset/reopen checks failed against the original code.
+  After implementation, all 74 tests pass with warnings as errors; offline smoke now exercises
+  like/dislike replacement, repeated neutral and no redelivery; compilation passes.
+  Coverage reports flagged metadata freshness, so the relevant source and literal call sites
+  were read directly after graph lookup. Evidence: docs/artifacts/neutral-*-bot.txt,
+  neutral-red-store.txt, neutral-tests.txt and neutral-demo.txt.
+- Telegram's documented editMessageReplyMarkup updated buttons on all ten confirmed, owner-bound
+  delivered messages. Confirmed each response's message ID/markup; complete logical DB comparison
+  before/after matched. No card text changed or resent. Existing API errors remain token-safe.
+- Started a single temporary updated listener; owner explicitly confirmed “Yes, Neutral saves.”
+  Neutral choices are genuine preference changes. The earlier recovery snapshot predates these
+  interactions; take a fresh snapshot before eventual migration. Updated help/setup/spec/runbook.
+- Remaining: owner restores VPS access, then prerequisites and reboot-secret choice, fresh state
+  migration/host restore and real 09:00 delivery/recovery acceptance. Reddit/X remains deferred.

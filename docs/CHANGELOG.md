@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Added 😐 Neutral beside Like/Dislike: clears an earlier vote with zero topic/keyword influence
+  while preserving other ratings and no-repeat history. Existing databases need no migration.
 - Verified a protected SQLite backup and isolated restore before VPS migration; documented recovery
   checks and rollback limits. Server transfer remains pending SSH access.
 - Added credential-free GitHub CI for regression tests, offline smoke and compilation on Linux

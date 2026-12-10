@@ -9,13 +9,15 @@ Checkpoint: 2026-12-10. This is the single current queue; statuses are **pending
   and add expandable local term notes. Daily target remains five English cards, 3 matched + 2 discovery.
 - Repository: owner pushed `e52f4c4` to GitHub `main`; verified remotely today. Subsequent work
   uses `development`; see the task log for commit/push verification. Owner merges into main.
-- Fresh checks: 68 tests, offline smoke and compilation pass on Windows/Python 3.14.0.
-  [Test evidence](artifacts/status-2026-12-10-tests.txt) and
-  [smoke evidence](artifacts/status-2026-12-10-demo.txt) are local ignored artifacts.
+- Fresh neutral-feedback checks: 74 tests, offline smoke and compilation pass on Windows/Python
+  3.14.0. [Test evidence](artifacts/neutral-tests.txt) and
+  [smoke evidence](artifacts/neutral-demo.txt) are local ignored artifacts.
 - Native Telegram acceptance passed by owner confirmation today. Development commit `db8e141`
   is pushed; [CI run 1](https://github.com/boyInShadows/TechScout/actions/runs/48578499316)
   passed all four Linux/Windows, Python 3.11/3.14 jobs. Main remains owner-controlled.
 - Owner selected the existing ParsianStore VPS; host/reboot/restore acceptance remains unfinished.
+- 😐 Neutral is implemented with zero preference weight; all ten existing posts had their buttons
+  refreshed without resending or changing local state. Owner confirmed Neutral saves in Telegram.
 
 ## Required tasks
 
@@ -23,7 +25,7 @@ Checkpoint: 2026-12-10. This is the single current queue; statuses are **pending
 | --- | --- | --- | --- |
 | 1. Review final cards in Telegram | done | Five new cards delivered using the normal no-repeat path; owner confirmed useful explanations, expanding term notes and Saved feedback on 2026-12-10. | Preserve this accepted behavior during later checks. |
 | 2. Add CI quality gates | done | Development push triggered CI run 1: tests, smoke and compilation passed on all four Linux/Windows, Python 3.11/3.14 combinations. | Owner reviews passing checks before main merges; main protection is not configured. |
-| 3. Check VPS and reboot-safe secrets | blocked | Intended account has compatible Linux/Python/systemd, timezone data and outgoing source/Telegram access; token supplied without secret files and available after reboot, or the remaining manual recovery limitation explicitly resolved with the owner. | Owner selected ParsianStore. Two strict-host-key, noninteractive connections timed out during SSH banner exchange, before login; owner checks whether `ssh parsianstore` works locally. No remote commands ran. Resume prerequisites and secret strategy after access is available. |
+| 3. Check VPS and reboot-safe secrets | blocked | Intended account has compatible Linux/Python/systemd, timezone data and outgoing source/Telegram access; token supplied without secret files and available after reboot, or the remaining manual recovery limitation explicitly resolved with the owner. | Owner selected ParsianStore and confirmed SSH also fails locally; they will check later. VPS work is waiting for the owner to resume after access is restored. No remote commands ran; do not keep retrying in the meantime. |
 | 4. Preserve and recover saved preferences | in progress | Consistent protected SQLite snapshot preserves owner binding, votes and delivery history; isolated restore verified before transfer; compatible rollback steps recorded. | Local snapshot and separate restore verified on 2026-12-10 with SQLite backup API, integrity/foreign-key checks and complete logical comparison. Backup has owner-only Windows access and is Git-ignored. Transfer and host-side restore verification wait for task 3; take a fresh snapshot if local state changes. |
 | 5. Deploy and accept daily operation | pending | One listener runs on the VPS; five cards arrive at 09:00 Asia/Tehran with the PC off; votes, no-repeat behavior, restart/reboot recovery and useful redacted logs checked on the actual host. | Complete tasks 3–4, follow the VPS runbook, then record live delivery and recovery evidence. |
 
@@ -40,6 +42,7 @@ Checkpoint: 2026-12-10. This is the single current queue; statuses are **pending
 | Core digest, feedback and description improvements | done | Owner-confirmed local flow; automated regression coverage and historical previews in [task-log.md](task-log.md). |
 | Initial main push | done | `e52f4c4` verified by live remote-head query on 2026-12-10; owner handles future main merges. |
 | Apply accepted documentation policy | done | Linked instructions, canonical queue/changelog, milestone status, definition of done and runtime decision; no application behavior changed. |
+| Neutral feedback | done | Clears an earlier like/dislike without affecting other ratings or allowing repeats; old database reopen and native confirmation pass. Updated existing posts and future keyboards. |
 
 Completion requires the [specification's acceptance conditions](spec.md#acceptance-and-tests),
 not just code or a GitHub push. See [VPS runbook](vps.md) for the current operational limitations.
