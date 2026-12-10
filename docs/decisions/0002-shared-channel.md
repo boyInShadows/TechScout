@@ -24,3 +24,7 @@ independent. Each database needs backup and recovery. Public publication checks 
 rights and validates response destination. Anonymous channel reactions cannot reliably identify
 individual tastes; subscriber profiles, community learning and admin extras are future choices.
 The channel archives posts on Telegram; collection/posting still needs a running PC or VPS.
+
+Owner follow-up 2026-12-11: retain the separate shared picks, and publish them in the same run
+as private digest when TECHSCOUT_CHANNEL_WITH_DIGEST=1. This resumes public publication, preserves
+independent preference/history state and channel pause, and does not resume VPS/timer setup.

@@ -62,8 +62,7 @@ def preview_backfill(private_database, channel_database, selected=(), limit=10):
         items = list(candidates.values())
     now = datetime.now(timezone.utc)
     try:
-        cards = [render_card(item, "Archive candidate", slot, now, total=len(items))
-                 for slot, item in enumerate(items, 1)]
+        cards = [render_card(item, now) for item in items]
     except (ValueError, TypeError, AttributeError):
         raise ValueError("Saved article data cannot be rendered; inspect the history database") from None
     print(f"Backfill review: {len(items)} candidates. Public source fields only; no private ratings or chat data.")

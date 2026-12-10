@@ -56,7 +56,8 @@ class BotTests(unittest.TestCase):
         self.assertEqual(self.send(), 0)
         sends = [payload for method, payload in self.telegram.calls if method == "sendMessage"]
         self.assertEqual(len(sends), 5)
-        self.assertEqual(sum("Discovery" in card["text"] for card in sends), 2)
+        self.assertEqual(sum(row["kind"] == "Discovery" for row in self.store.deliveries("2026-12-07")), 2)
+        self.assertTrue(all("· Discovery" not in card["text"] and "1/5" not in card["text"] for card in sends))
         for card in sends:
             buttons = card["reply_markup"]["inline_keyboard"][0]
             self.assertEqual([button["text"] for button in buttons],
@@ -165,7 +166,7 @@ class BotTests(unittest.TestCase):
         item = Article("<bad> & website", "https://example.com/a?x=1&y=2",
                        "<script>alert(1)</script>", "GitHub",
                        datetime(2020, 1, 1, tzinfo=timezone.utc), ("websites",), ("web",))
-        text = render_card(item, "Matched", 1, NOW)
+        text = render_card(item, NOW)
         self.assertIn("&lt;bad&gt;", text)
         self.assertIn("2020-01-01", text)
         self.assertIn("Older gem", text)

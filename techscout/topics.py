@@ -8,6 +8,8 @@ TOPICS = {
 
 
 def topic_tags(topics):
+    if any(not isinstance(topic, str) for topic in topics):
+        raise ValueError("Topic keys must be strings")
     return tuple(tag for key, tag in TOPICS.items() if key in topics)
 
 

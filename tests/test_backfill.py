@@ -47,7 +47,8 @@ class BackfillTests(unittest.TestCase):
         self.assertIn(self.items[1].id, text)
         self.assertNotIn(self.items[2].id, text)
         self.assertNotIn(self.items[3].id, text)
-        self.assertIn("1/2 · Archive candidate", text)
+        self.assertIn("What it does:", text)
+        self.assertNotIn("1/2 · Archive candidate", text)
         self.assertNotIn("2026-12-07", text)  # private delivery date is not a public field
         self.assertIn("nothing sent", text)
         self.assertEqual(self.private.read_bytes(), before)

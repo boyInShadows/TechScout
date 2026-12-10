@@ -3,7 +3,8 @@
 ## Scope and acceptance
 
 I04 adds private-chat controls for the existing owner and separate shared channel. It does not
-start hosting, enable a timer, post a guide/index, import old cards or resume the publication hold.
+start hosting, enable a timer, post a guide/index or import old cards. The owner separately resumed
+normal paired publication on 2026-12-11; that path is described in [archive-search.md](archive-search.md).
 
 - `/preview`: collect the shared feed and privately show the exact proposed cards. No public
   delivery reservations. A newer preview replaces the older one; approval expires after 15 minutes
@@ -11,7 +12,7 @@ start hosting, enable a timer, post a guide/index, import old cards or resume th
 - `/publish`: show a confirmation command for the latest preview. Only `/publish confirm CODE`
   can publish that reviewed batch, with current posting permissions and destination checked again.
   Chat publication is disabled by default; `TECHSCOUT_CHAT_PUBLISH_ENABLED=1` is an additional
-  operator gate after the owner resumes the publication stage. No setting is enabled by this work.
+  operator gate for manual chat publishing. Paired daily delivery has its own separate flag.
 - `/pause`: persistently block shared-channel delivery, including CLI/timer delivery, and invalidate
   the preview. It does not stop personal cards, votes or the listener, or undo a request in flight.
 - `/resume`: clear that channel pause and invalidate old approval. It sends nothing, does not
@@ -34,7 +35,7 @@ and backups as described in the existing channel/VPS runbooks. Each preview repl
 pause/resume or a confirmed publishing attempt deletes it. Expired drafts cannot authorize sends
 and are replaced by the next preview; they are not background-purged.
 
-## Use while publication is held
+## Use with separately configured publication paths
 
 Restart the listener from the project directory after updating:
 
@@ -44,10 +45,10 @@ python -m techscout listen
 
 Send `/status` or `/preview` in your private chat with the bot. Preview sends cards to you only,
 so expect several private messages. `/publish` reports the disabled gate; it cannot lift it.
-The operator must enable `TECHSCOUT_CHAT_PUBLISH_ENABLED=1` in the listener's environment only
-after the owner resumes public publication. This optional flag defaults to disabled and affects
-chat confirmation only; an explicitly invoked `channel-digest` remains a separate operator action.
-Both paths respect the channel's persisted pause. Neither path starts a timer.
+Manual chat confirmation requires `TECHSCOUT_CHAT_PUBLISH_ENABLED=1` in the listener's environment.
+This optional flag defaults to disabled and affects chat confirmation only. Paired digest delivery
+uses `TECHSCOUT_CHANNEL_WITH_DIGEST=1`; an explicitly invoked `channel-digest` also remains available.
+All paths respect the channel's persisted pause. No command starts a timer.
 
 `--channel` and `--channel-db` passed before `listen` override the environment defaults for owner
 controls, matching the existing CLI configuration. `/status` reports local history only; it is

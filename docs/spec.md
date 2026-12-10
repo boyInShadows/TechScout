@@ -10,6 +10,9 @@ explanation. This authorization covers local implementation without another spec
 - Each card: title, a compact explanation of what it does (up to three source sentences),
   a concrete use case when documentation supports one, link, pricing/age context, and vote buttons.
   This replaces the original two-sentence limit following user feedback on 2026-12-07.
+- Card layout update (2026-12-11): title first, spaced explanation and supported Use it for,
+  compact source/date/pricing facts, project link, hashtags and expandable definitions. No visible
+  batch numbering, selection labels or duplicate Picked for line; 3+2 selection remains internal.
 - User selected retained technical detail with unfamiliar terms explained.
   Add relevant short glossary notes in an expandable Telegram block; do not replace the main
   explanation with a simplified rewrite. Notes are local, bounded, and do not require a paid model.
@@ -53,6 +56,12 @@ cards (three core-interest picks, two discoveries), independent of private votes
 
 Other proposed improvements remain optional ideas, not requirements for this extension.
 See [channel setup](channel.md) and the [shared-feed decision](decisions/0002-shared-channel.md).
+
+On 2026-12-11 the owner resumed publication and confirmed a separate public batch in the same
+run as private digest. TECHSCOUT_CHANNEL_WITH_DIGEST=1 enables this paired path with independent
+state/learning and /pause enforcement. I06 adds public /latest and bounded /search over confirmed
+channel posts, with no private-data lookup. See [scope and acceptance](archive-search.md).
+VPS access, timer installation, old-post imports and guide/index pinning remain separate actions.
 
 ## Technology and boundaries (private bot and shared publisher)
 

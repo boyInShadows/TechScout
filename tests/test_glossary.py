@@ -15,7 +15,7 @@ class GlossaryTests(unittest.TestCase):
         for name in ("LLM", "GPU", "Metal", "CUDA", "Vulkan", "Zig", "Kernel"):
             self.assertIn(name + ":", notes)
         item = replace(article(1), summary=text)
-        card = render_card(item, "Matched", 1, NOW)
+        card = render_card(item, NOW)
         self.assertIn(text, card)
         self.assertIn('<blockquote expandable>', card)
         self.assertIn("Terms explained", card)
@@ -42,7 +42,7 @@ class GlossaryTests(unittest.TestCase):
         self.assertEqual(term_notes("metasdk and rapidapi are names, not separate abbreviations"), "")
 
     def test_everyday_description_has_no_empty_terms_block(self):
-        card = render_card(article(1), "Matched", 1, NOW)
+        card = render_card(article(1), NOW)
         self.assertNotIn("Terms explained", card)
         self.assertNotIn("blockquote", card)
 
@@ -55,7 +55,7 @@ class GlossaryTests(unittest.TestCase):
         item = replace(article(1), title="🚀" * 299 + "X",
                        summary=(words + " " + "🚀" * 400)[:1900],
                        use_case=("Use these APIs and SDKs to build a local chatbot. " * 8)[:1000])
-        card = render_card(item, "Matched", 1, NOW)
+        card = render_card(item, NOW)
         visible = html.unescape(re.sub(r"<[^>]+>", "", card))
         self.assertLessEqual(len(visible.encode("utf-16-le")) // 2, 4096)
 

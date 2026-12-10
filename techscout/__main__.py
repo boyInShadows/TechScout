@@ -12,7 +12,7 @@ from contextlib import closing
 from datetime import date, datetime, timezone
 
 from .bot import Telegram, deliver_digest, listen, owner_message, render_card
-from .channel import run_channel
+from .channel import channel_target, run_channel, separate_databases
 from .demo import run_demo
 from .descriptions import prepare_digest
 from .model import tehran_day
@@ -89,6 +89,8 @@ def main(argv=None):
     archive = commands.add_parser("archive-preview", help="Print a read-only channel post index; no API calls")
     archive.add_argument("--topic", help="Optional topic key or hashtag")
     archive.add_argument("--limit", type=int, default=20, help="Maximum indexed posts, from 1 to 50")
+    archive.add_argument("--search", help="Literal public archive search, 1–80 characters")
+    archive.add_argument("--latest", action="store_true", help="Newest confirmed posts first")
     resolve = commands.add_parser("resolve", help="Manually resolve an uncertain delivery")
     resolve.add_argument("day", type=date.fromisoformat)
     resolve.add_argument("slot", type=int, choices=range(1, 6))
@@ -96,8 +98,21 @@ def main(argv=None):
                          help="Inspect Telegram first; retry can duplicate an already delivered card")
     args = parser.parse_args(argv)
     try:
+        coupled = False
+        if args.command == "digest":
+            flag = os.environ.get("TECHSCOUT_CHANNEL_WITH_DIGEST", "0")
+            if flag not in ("0", "1"):
+                raise ValueError("Set TECHSCOUT_CHANNEL_WITH_DIGEST to 0 or 1")
+            coupled = flag == "1"
+            if coupled:
+                channel_target(args.channel)
+                separate_databases(args.db, args.channel_db)
+                if (not args.db.strip() or not args.channel_db.strip()
+                        or args.db == ":memory:" or args.channel_db == ":memory:"):
+                    raise ValueError("Coupled delivery needs persistent private and channel history")
         if args.command == "archive-preview":
-            return preview_archive(args.channel_db, topic=args.topic, limit=args.limit)
+            return preview_archive(args.channel_db, topic=args.topic, limit=args.limit,
+                                   query=args.search, latest=args.latest)
         if args.command == "backfill-preview":
             return preview_backfill(args.db, args.channel_db, args.ids, args.limit)
         if args.command == "guide-preview":
@@ -125,7 +140,7 @@ def main(argv=None):
                 store.bind_owner(owner)
             if args.command == "listen":
                 controls = OwnerControls(store, telegram, owner, args.channel_db, args.channel)
-                listen(store, telegram, owner, controls=controls)
+                listen(store, telegram, owner, controls=controls, channel_db=args.channel_db)
             elif args.command == "resolve":
                 store.resolve(args.day.isoformat(), args.slot, args.action)
                 resume = "channel-digest" if store.is_channel else "digest"
@@ -144,13 +159,16 @@ def main(argv=None):
                 if args.command == "preview":
                     picks = prepare_digest(store.articles(), store.profile(), store.seen(), now,
                                            lambda warning: print(warning, file=sys.stderr))
-                    for slot, (item, kind) in enumerate(picks, 1):
-                        print(html.unescape(re.sub(r"<[^>]+>", "", render_card(item, kind, slot, now))))
+                    for item, _ in picks:
+                        print(html.unescape(re.sub(r"<[^>]+>", "", render_card(item, now))))
                         print(item.url, "\n")
                     print("Preview only: nothing sent and no deliveries reserved.")
                 else:
                     count = deliver_digest(store, telegram, owner, now)
                     print(f"Sent {count} new cards; already delivered cards were skipped.")
+        if coupled:
+            channel_args = argparse.Namespace(**(vars(args) | {"command": "channel-digest"}))
+            return run_channel(channel_args, telegram, owner)
         return 0
     except (ValueError, RemoteError) as error:
         print(f"TechScout: {error}", file=sys.stderr)

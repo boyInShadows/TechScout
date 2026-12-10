@@ -13,13 +13,14 @@ security, developer tools, and databases. Mostly GitHub projects, plus Show HN d
 
 The [shared-channel publisher](docs/channel.md) can send an independent five-card feed to
 [@techScoutt](https://t.me/techScoutt), giving new subscribers a browseable archive. Private votes
-remain personal. The first batch is preview-only at the owner's request. Check, preview or publish
-with `channel-check`, `channel-preview` and `channel-digest`; these use a separate state file.
+remain personal. The owner enabled paired delivery: with `TECHSCOUT_CHANNEL_WITH_DIGEST=1`,
+normal `digest` sends the private batch and the channel's separate five picks in one run.
+`channel-check`, `channel-preview` and `channel-digest` also remain available with separate state.
 [Optional improvement ideas](docs/ideas.md).
 
 Public visitors get an archive link from `/start`, `/help` or `/archive` while the listener runs.
 Personal recommendations and votes remain owner-only. `python -m techscout guide-preview`
-prints the proposed pinned guide; actual publication/pinning remains on hold.
+prints the proposed pinned guide; actual guide publication/pinning remains a separate future action.
 
 `python -m techscout backfill-preview` reviews older confirmed discoveries for possible channel
 backfill, with optional candidate IDs and `--limit`. It reads both histories without changing
@@ -29,9 +30,14 @@ New cards automatically get topic hashtags. Use `/topics` or `/index ai` in the 
 listener runs, or `python -m techscout archive-preview` for a read-only channel index.
 [What is automatic and what is still held?](docs/automation.md)
 
+Use `/latest` or `/search local AI` for links to confirmed public channel posts. Searches inspect
+the most recent 500 confirmed records and return up to five matches; no private data is searched.
+[Archive search and paired delivery](docs/archive-search.md).
+
 [Owner chat controls](docs/owner-controls.md): `/preview`, `/publish`, `/pause`, `/resume` and
-`/status` operate the shared channel from your private bot chat while the listener runs. Publishing
-requires a recent preview, explicit confirmation and operator enablement; it remains disabled.
+`/status` operate the shared channel from your private bot chat while the listener runs. Manual
+chat publishing requires a recent preview, confirmation and operator enablement; that gate stays
+disabled independently of paired digest delivery.
 Pause persists across restarts and also blocks channel CLI/timer delivery. Nothing is scheduled.
 
 [Owner bookmarks](docs/bookmarks.md): tap **🔖 Save** on a private card, then use `/saved` to

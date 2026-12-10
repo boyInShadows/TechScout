@@ -41,7 +41,8 @@ class CommandTests(unittest.TestCase):
              patch("techscout.bot.request", side_effect=AssertionError("No Telegram calls")), \
              redirect_stdout(output):
             self.assertEqual(main(["--db", ":memory:", "preview"]), 0)
-        self.assertIn("1/5 · Matched\n", output.getvalue())
+        self.assertIn("Useful project", output.getvalue())
+        self.assertNotIn("1/5 · Matched", output.getvalue())
         self.assertIn("\nWhat it does:", output.getvalue())
         self.assertIn("nothing sent", output.getvalue())
 

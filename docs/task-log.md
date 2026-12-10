@@ -345,3 +345,44 @@
 - Public/channel state was not published, imported, pinned or scheduled. Publication/VPS holds remain;
   the backup predates the new cards/bookmarks and must be refreshed before migration. Updated queue,
   setup and automation docs; next authorized slice is I06 bounded search/latest archive links.
+
+### I06 search/latest, paired publication and card layout — 2026-12-11
+
+- Added public /latest and /search WORDS plus offline archive-preview --latest/--search. Searches
+  use literal casefolded words across public title/explanation/use-case/topics, at most eight words/
+  80 characters, and inspect at most 500 confirmed records. Five-result replies stay within the
+  existing Unicode/Telegram budget; invalid queries, private histories and unconfirmed posts are
+  rejected/excluded. Latest reverses batch slots as well as days. Explicit listener --channel-db
+  now reaches public archive handlers; no profiles, private ratings/bookmarks or query persistence.
+- Owner explicitly resumed publication and reconfirmed separate public picks in the same digest
+  run. Added default-off TECHSCOUT_CHANNEL_WITH_DIGEST=1 configuration, early target/separate-
+  persistent-path checks and independent sequential stages. Reruns can complete missing public
+  delivery after private success; channel pause/failure never repeats completed private cards.
+  Standalone channel commands remain; previews/chat replies never trigger automatic public sends.
+- Test-first search and paired-delivery checks failed before implementation. Owner then confirmed
+  live /latest and /search links and requested cleaner post structure. Added title-first renderer,
+  What it does / supported Use it for, compact source/date/pricing, source link, hashtags and
+  expandable definitions. Removed visible numbering, selection labels and Picked for text. Internal
+  3+2 selection stays unchanged. Simplified renderer inputs and updated all callers; preserved
+  topic validation after removing the old label exposed its implicit corruption check.
+- All 146 tests, warnings-as-errors, offline smoke and compilation pass on Windows/Python 3.14.
+  Evidence: docs/artifacts/search-red.txt, coupled-red.txt, card-layout-red.txt,
+  search-coupled-tests.txt and search-coupled-demo.txt. Coverage flagged stale/new sources; direct
+  source reads followed graph lookups/traces. No claim of an exhaustive graph audit.
+- Refreshed public preview (64 items, GitHub rate-limit/Show HN warnings), verified current posting
+  permission, and protected private/public SQLite snapshots under data/backups/20261211-004057-channel-start.
+  Integrity/foreign-key and isolated logical restore checks passed. Saved only the nonsecret coupling
+  flag in Windows user environment, restarted the verified local listener, and ran normal digest.
+  Actual run collected 104 public items with one Show HN 502 warning, sent zero repeated private
+  cards and five new channel cards. Rerun sent zero in both feeds; read-only checks confirm exactly
+  five positive message IDs in each daily plan. Owner accepted public visibility and working links.
+- On the owner's layout follow-up, edited exactly those five confirmed current channel messages
+  with editMessageText. Telegram confirmed unchanged destination/message IDs and title-first text;
+  local public-history file hash was unchanged. No replacement/new messages, private retro-edits,
+  arbitrary imports or pins. Live appearance after the edit has not yet been owner-accepted.
+  Readable evidence: docs/artifacts/channel-card-layout.txt, archive-live-latest.txt and archive-live-search.txt.
+- Final updated listener is running locally with empty error log at verification. Actual 09:00
+  VPS/PC-off operation stays paused/unverified; no SSH or timer installation/enabling. Future hosting
+  uses one private digest timer for both stages with matching public-state path. Latest backup
+  predates public deliveries and must be refreshed before migration. Next ordered slice: I07 filters;
+  I10 source-detail/compatibility work remains open despite the completed layout change.

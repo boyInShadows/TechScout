@@ -1,14 +1,16 @@
 # Shared Telegram channel
 
-Status 2026-12-10: implemented and permission/preview checks pass. Owner chose **keep the preview
-for now**; no public posts sent. Do not publish or enable the channel timer until the owner
-explicitly resumes publication. Preview is a cache/report, not an approved or reserved batch.
+Status 2026-12-11: owner resumed publication and confirmed the independent shared feed. With
+`TECHSCOUT_CHANNEL_WITH_DIGEST=1`, normal private digest also publishes the channel's separate five
+picks. VPS work and timer installation remain paused. CLI preview is a cache/report, not a frozen
+approved batch; reviewed chat publishing is a separate confirmation path.
 
 Owner-selected channel: [@techScoutt](https://t.me/techScoutt). New channel subscribers can browse
 its earlier published posts ([Telegram channel FAQ](https://telegram.org/faq_channels)).
 The private bot keeps its personal Like/Neutral/Dislike feedback. The channel publishes an
 independent shared feed: three core-interest picks and two discoveries, with the same English
-source explanations and term notes. Channel reactions do not change private recommendations.
+source explanations and term notes. Cards lead with the title; batch numbering and selection labels
+are not displayed. Channel reactions do not change private recommendations.
 
 ## Configuration and commands
 
@@ -26,7 +28,7 @@ python -m techscout guide-preview
 
 The guide describes the planned schedule honestly and distinguishes community reactions from
 private preferences. Review its preparation/schedule wording before eventual publication.
-After the owner resumes publishing and the reviewed guide exists in the channel, its positive
+After separately approving the guide and creating its reviewed post in the channel, its positive
 message ID can be pinned explicitly (this command does not create a post):
 
 ```powershell
@@ -35,7 +37,7 @@ python -m techscout channel-pin-guide 77
 
 Replace 77 with the actual guide message ID. The bot checks Post/Edit Messages permission and
 pins only that chosen post, without notifications or unpinning others. No live pin has been
-performed; the existing publication hold still applies.
+performed; guide publication/pinning is a separate future action.
 
 Set `TECHSCOUT_CHANNEL` to the public @username or negative numeric channel ID. It is not a
 secret. Windows setup uses the existing token/owner ID in user environment variables; never
@@ -48,7 +50,8 @@ python -m techscout channel-check
 python -m techscout channel-preview
 ```
 
-When the owner resumes publication, run this separately to publish today's five public cards:
+Normal paired delivery uses `digest` when the coupling flag is enabled. To operate only the
+public stage, run this separately:
 
 ```powershell
 python -m techscout channel-digest
@@ -58,13 +61,14 @@ python -m techscout channel-digest
 open a state database or publish. `channel-preview` caches public candidates and prints the shared
 selection, reserving/sending nothing; it needs no bot token and does not check live permissions.
 The bot needs channel **Post Messages** permission; explicit pinning also requires **Edit Messages**.
-Automatic publishing/pinning, editing and deletion are not enabled.
+Public delivery now follows normal digest runs when configured; pinning, editing and deletion
+are not automatic. See [search and coupled delivery](archive-search.md) for retry/pause behavior.
 
 [Owner chat controls](owner-controls.md) provide private `/preview`, `/publish`, `/pause`,
 `/resume` and `/status` while the listener runs. They use the configured separate channel state.
 Chat publishing defaults to disabled and requires operator enablement plus explicit confirmation
 of a current preview. A persisted pause blocks channel CLI/timer claims too; resume sends nothing.
-The existing first-publication hold remains. Status does not check the VPS or enable scheduling.
+Manual chat publication remains separately gated. Status does not check the VPS or enable scheduling.
 
 `TECHSCOUT_CHANNEL_DB` or `--channel-db` selects public state (default `data/channel.sqlite3`).
 `TECHSCOUT_DB` / `--db` remains the private bot database. Both files must be separate. Channel
@@ -83,7 +87,8 @@ New cards and previews automatically include stable tags: #Websites, #AI, #Autom
 signals; they do not change existing votes, source keywords or rankings. Existing Telegram
 message text is not edited when code changes.
 
-While the private listener runs, all visitors can request `/topics`, `/index` or `/index ai`.
+While the private listener runs, all visitors can request `/latest`, `/search WORDS`, `/topics`,
+`/index` or `/index ai`.
 The index replies with at most five confirmed public posts, never private ratings/history.
 Wrong configuration/filters get a short public-safe reply. No subscriber profile is created.
 
@@ -102,8 +107,8 @@ so changing a configured username does not redirect an old archive. Telegram mem
 access rules still apply. The snapshot does not verify subsequent manual deletions on Telegram.
 
 The command never creates a missing database, imports records, edits posts or pins an index.
-It is a fresh view when requested, not an automatically maintained channel post. With publication
-on hold, the real index is empty; it does not invent entries from private/backfill previews.
+It is a fresh view when requested, not an automatically maintained channel post. It contains only
+confirmed public deliveries and never invents entries from private/backfill previews.
 See [automation status](automation.md) and [Telegram message-link syntax](https://core.telegram.org/api/links#message-links).
 
 ## Review older discoveries for backfill
@@ -129,8 +134,8 @@ records; explicit IDs can select older records. Missing/stale selections fail ra
 silently substituting another card. Source dates are original public dates, not private send dates.
 
 The preview creates no history database, copies no records, reserves nothing and never publishes.
-The report is not an approval or a frozen publication batch. Backfill sending remains held with
-task 6 until the owner resumes and reviews the selection. Actual import/publication is a later
+The report is not an approval or a frozen publication batch. Backfill sending still needs separate
+implementation and owner review of the selection. Actual import/publication is a later
 step; this command only prepares the selection. Private `--db` and public `--channel-db` select
 the respective history paths and must differ.
 

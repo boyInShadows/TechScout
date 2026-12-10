@@ -28,7 +28,7 @@ class Telegram:
     def call(self, method, **payload):
         if method not in {"sendMessage", "getUpdates", "getMe", "getWebhookInfo",
                           "answerCallbackQuery", "editMessageReplyMarkup", "getChat", "getChatMember",
-                          "pinChatMessage"}:
+                          "pinChatMessage", "editMessageText"}:
             raise ValueError("Unsupported Telegram operation")
         body = request(f"https://api.telegram.org/bot{self._token}/{method}", payload=payload,
                        timeout=45 if method == "getUpdates" else 30)
@@ -57,14 +57,13 @@ def keyboard(item_id):
     ], [{"text": "🔖 Save", "callback_data": f"save:{item_id}"}]]}
 
 
-def render_card(item, kind, slot, now, *, total=5):
+def render_card(item, now):
     explanation = excerpt(item.details or item.summary) or plain_text(item.title)
     description = f"<b>What it does:</b> {html.escape(explanation)}"
     if item.use_case and not is_setup_note(item.use_case):
-        description += f"\n\n<b>Useful for:</b> {html.escape(excerpt(item.use_case, 320, 2))}"
+        description += f"\n\n<b>Use it for:</b> {html.escape(excerpt(item.use_case, 320, 2))}"
     elif not item.details and item.summary.casefold().rstrip(".") == item.title.casefold().rstrip("."):
         description += "\n<i>Limited source detail — no reliable practical example was provided.</i>"
-    topics = ", ".join(topic.replace("-", " ") for topic in item.topics[:2])
     if item.published:
         age = max(0, (now - item.published).days)
         label = "Repo created" if item.source == "GitHub" else "Shared"
@@ -73,8 +72,8 @@ def render_card(item, kind, slot, now, *, total=5):
             date = f"Older gem · {date}"
     else:
         date = "Date unverified"
-    card = (f"<b>{slot}/{total} · {kind}</b>\n<b>{html.escape(item.title)}</b>\n"
-            f"{description}\n\nPicked for: {html.escape(topics)}\n"
+    card = (f"<b>{html.escape(item.title)}</b>\n\n"
+            f"{description}\n\n"
             f"{html.escape(item.source)} · {html.escape(date)}\n"
             f"{html.escape(item.pricing)}\n"
             f'<a href="{html.escape(item.url, quote=True)}">Open project / source</a>')
@@ -119,10 +118,9 @@ def deliver_digest(store, telegram, owner, now=None, *, pause=time.sleep, channe
             raise ValueError("Another process claimed this delivery or channel publishing is paused; stopping")
         item = Article.from_dict(json.loads(row["payload"]))
         try:
-            kind = "Core" if channel_id is not None and row["kind"] == "Matched" else row["kind"]
             payload = {"chat_id": owner if channel_id is None else channel_id,
                        "text": (reviewed_cards[row["slot"]] if reviewed_cards is not None
-                                else render_card(item, kind, row["slot"], now)),
+                                else render_card(item, now)),
                        "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}}
             if channel_id is None:
                 payload["reply_markup"] = keyboard(item.id)
@@ -150,7 +148,7 @@ def owner_message(message, owner):
             and isinstance(sender, dict) and sender.get("id") == owner)
 
 
-def handle_update(update, store, telegram, owner, *, controls=None):
+def handle_update(update, store, telegram, owner, *, controls=None, channel_db=None):
     if not isinstance(update, dict) or store.is_channel:
         return
     callback = update.get("callback_query")
@@ -199,18 +197,25 @@ def handle_update(update, store, telegram, owner, *, controls=None):
     if not isinstance(text, str):
         return
     command = text.split(maxsplit=1)[0].split("@")[0] if text.strip() else ""
-    if command in ("/topics", "/index"):
+    if command in ("/topics", "/index", "/search", "/latest"):
         if command == "/topics":
             reply = "Browse TechScout topics:\n" + "\n".join(
                 f"{tag} — /index {key}" for key, tag in TOPICS.items())
         else:
             parts = text.split(maxsplit=1)
-            topic = parts[1] if len(parts) == 2 else None
+            argument = parts[1] if len(parts) == 2 else None
             try:
-                reply = archive_text(os.environ.get("TECHSCOUT_CHANNEL_DB", "data/channel.sqlite3"),
-                                     topic=topic, limit=5)
+                if command == "/search" and not argument:
+                    raise ValueError("Missing search query")
+                if command == "/latest" and argument:
+                    raise ValueError("Latest has no arguments")
+                reply = archive_text(channel_db or os.environ.get("TECHSCOUT_CHANNEL_DB", "data/channel.sqlite3"),
+                                     topic=argument if command == "/index" else None, limit=5,
+                                     query=argument if command == "/search" else None,
+                                     latest=command == "/latest")
             except (ValueError, sqlite3.Error, OSError):
-                reply = "Archive index unavailable for this request. Use /topics or browse the channel."
+                reply = ("Archive unavailable for this request. Use /latest without arguments, "
+                         "/search WORDS (1–80 characters, up to 8 words), or /topics.")
         telegram.call("sendMessage", chat_id=user, text=reply,
                       link_preview_options={"is_disabled": True})
         return
@@ -245,12 +250,13 @@ def handle_update(update, store, telegram, owner, *, controls=None):
             "Unrated cards stay neutral. "
             "Daily delivery requires the VPS timer to be enabled. "
             "Owner channel controls: /preview, /publish, /pause, /resume, /status. "
-            "Preview is private; publishing requires explicit confirmation and operator enablement. "
+            "Preview is private; manual chat publishing needs confirmation and operator enablement. "
+            "Archive: /latest or /search WORDS. "
             "Bookmarks: tap 🔖 Save or reply /save to a personal card; /saved lists bookmarks, "
             "/unsave removes one. Saving does not change ratings."))
 
 
-def listen(store, telegram, owner, *, controls=None):
+def listen(store, telegram, owner, *, controls=None, channel_db=None):
     store.require_private()
     store.bind_owner(owner)
     webhook = telegram.call("getWebhookInfo")
@@ -269,7 +275,7 @@ def listen(store, telegram, owner, *, controls=None):
                     continue
                 if update["update_id"] < int(store.get_meta("offset", "0")):
                     continue
-                handle_update(update, store, telegram, owner, controls=controls)
+                handle_update(update, store, telegram, owner, controls=controls, channel_db=channel_db)
                 store.set_meta("offset", update["update_id"] + 1)
         except RemoteError as error:
             print(f"Listener: {error}; retrying in {error.retry_after}s", flush=True)

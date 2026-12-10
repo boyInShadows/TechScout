@@ -123,9 +123,11 @@ class OwnerControls:
                 counts = dict(db.execute("SELECT state,COUNT(*) FROM deliveries WHERE day=? "
                                          "GROUP BY state", (tehran_day(self.clock()),)))
         gate = "enabled" if os.environ.get("TECHSCOUT_CHAT_PUBLISH_ENABLED") == "1" else "disabled"
+        coupled = "enabled" if os.environ.get("TECHSCOUT_CHANNEL_WITH_DIGEST") == "1" else "disabled"
         summary = ", ".join(f"{key}: {value}" for key, value in sorted(counts.items())) or "none"
         self.reply(f"Channel publishing: {'paused' if paused else 'not paused'}.\n"
                    f"Chat publication: {gate}.\nToday's channel deliveries: {summary}.\n"
+                   f"Channel stage with digest: {coupled} (configuration, not a running timer).\n"
                    f"Stored preview: {'present (may be expired)' if draft else 'none'}.\n"
                    "VPS/timer: not checked; no scheduling is activated by these commands.\n"
                    "These controls affect the shared channel, not your personal feed.")
@@ -155,8 +157,7 @@ class OwnerControls:
                          "message_id": None, "payload": json.dumps(item.to_dict())}
                         for slot, (item, kind) in enumerate(picks, 1)]
             cards = [{"slot": row["slot"], "text": render_card(
-                Article.from_dict(json.loads(row["payload"])),
-                "Core" if row["kind"] == "Matched" else row["kind"], row["slot"], now)}
+                Article.from_dict(json.loads(row["payload"])), now)}
                      for row in rows]
             token = secrets.token_hex(4)
             draft = {"version": 1, "day": day, "channel_id": channel_id,
@@ -170,12 +171,13 @@ class OwnerControls:
             store.set_meta("owner_draft", json.dumps(draft))
             self.reply("Preview saved for 15 minutes, until the Tehran date changes at the latest. "
                        "Use /publish to review the explicit confirmation step. "
-                       "Public posting stays disabled until the operator enables it.")
+                       "Manual chat publication needs its own operator enablement.")
 
     def publish(self, arguments):
         if os.environ.get("TECHSCOUT_CHAT_PUBLISH_ENABLED") != "1":
-            self.reply("Chat publication is disabled while public posting is on hold. "
-                       "/preview and /status are available; /resume does not enable posting.")
+            self.reply("Manual chat publication is disabled by the operator. "
+                       "/preview and /status are available; /resume does not enable it. "
+                       "The automatic channel stage of digest is configured separately.")
             return
         if arguments and (len(arguments) != 2 or arguments[0] != "confirm"
                           or not re.fullmatch(r"[0-9a-f]{8}", arguments[1])):

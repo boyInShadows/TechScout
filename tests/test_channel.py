@@ -49,8 +49,9 @@ class ChannelTests(unittest.TestCase):
         cards = [p for method, p in self.telegram.calls if method == "sendMessage"]
         self.assertTrue(all(p["chat_id"] == CHANNEL for p in cards))
         self.assertTrue(all("reply_markup" not in p for p in cards))
-        self.assertEqual(sum("· Core" in p["text"] for p in cards), 3)
-        self.assertEqual(sum("· Discovery" in p["text"] for p in cards), 2)
+        self.assertEqual(sum(row["kind"] == "Matched" for row in self.store.deliveries("2026-12-07")), 3)
+        self.assertEqual(sum(row["kind"] == "Discovery" for row in self.store.deliveries("2026-12-07")), 2)
+        self.assertTrue(all("· Core" not in p["text"] and "· Discovery" not in p["text"] for p in cards))
         self.assertEqual(self.send(), 0)
 
     def test_private_preferences_and_history_are_independent(self):
@@ -152,7 +153,8 @@ class ChannelTests(unittest.TestCase):
                  patch("techscout.bot.request", side_effect=AssertionError("No Telegram calls")), \
                  redirect_stdout(io.StringIO()) as output:
                 self.assertEqual(main(["--channel-db", str(path), "channel-preview"]), 0)
-            self.assertIn("1/5 · Core", output.getvalue())
+            self.assertIn("What it does:", output.getvalue())
+            self.assertNotIn("1/5", output.getvalue())
             self.assertIn("nothing sent", output.getvalue())
             with closing(Store(path)) as store:
                 self.assertEqual(store.seen(), set())

@@ -5,8 +5,10 @@ checked your VPS yet. First check `python3 --version`, `systemctl --version`, an
 `systemctl --user status`. Do not replace existing Python installations or other hosted apps.
 
 The optional shared-channel publisher has a separate database and service/timer; see
-[channel setup](channel.md). First channel publication is on hold at the owner's request.
-Do not install/enable its timer as part of private-bot setup until the owner resumes publishing.
+[channel setup](channel.md). Owner resumed local publication on 2026-12-11, keeping separate picks.
+VPS work still waits for restored access. On future setup, configure channel/user environment,
+including TECHSCOUT_CHANNEL_WITH_DIGEST=1, and use the private digest timer for both stages. Do not
+also enable the standalone channel timer for the same feed. No timer is installed by local activation.
 Keep the server's clock synchronized and confirm outgoing access to Telegram, GitHub, and hnrss.org.
 
 ## Copy and check the project

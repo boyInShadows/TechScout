@@ -58,9 +58,9 @@ class DescriptionTests(unittest.TestCase):
         self.assertEqual(enriched.features, original.features)
         self.assertIn("connect apps", enriched.details)
         self.assertIn("GitHub issues", enriched.use_case)
-        card = render_card(enriched, "Matched", 1, NOW)
+        card = render_card(enriched, NOW)
         self.assertIn("What it does", card)
-        self.assertIn("Useful for", card)
+        self.assertIn("Use it for", card)
         self.assertIn("GitHub issues", card)
         self.assertNotIn("Matches your interest", card)
 
@@ -80,7 +80,7 @@ class DescriptionTests(unittest.TestCase):
             enriched = enrich_picks([(original, "Discovery")], warnings.append)[0][0]
         self.assertEqual(enriched, original)
         self.assertEqual(len(warnings), 1)
-        self.assertIn(original.summary, render_card(enriched, "Discovery", 4, NOW))
+        self.assertIn(original.summary, render_card(enriched, NOW))
 
     def test_hn_title_only_card_can_use_creator_post(self):
         original = replace(article(1), source="Show HN", discussion_id=123)
@@ -94,21 +94,21 @@ class DescriptionTests(unittest.TestCase):
 
     def test_sparse_source_is_honest_and_does_not_invent_use_case(self):
         original = replace(article(1), summary="A hardware debugger", title="A hardware debugger")
-        card = render_card(original, "Discovery", 4, NOW)
+        card = render_card(original, NOW)
         self.assertIn("Limited source detail", card)
-        self.assertNotIn("Useful for", card)
+        self.assertNotIn("Use it for", card)
 
     def test_full_source_sentences_survive_beyond_the_old_first_sentence_limit(self):
         original = replace(article(1), summary=(
             "A tool that compares screenshots of your website. "
             "It highlights changes after each deployment so you can catch layout regressions."))
-        card = render_card(original, "Matched", 1, NOW)
+        card = render_card(original, NOW)
         self.assertIn("layout regressions", card)
 
     def test_markdown_and_untrusted_html_do_not_become_commands_or_telegram_tags(self):
         details, use_case = extract_readme(README + "\n## Overview\n<script>steal()</script>\n")
         item = replace(article(1), details=details + " <unsafe>&", use_case=use_case)
-        card = render_card(item, "Matched", 1, NOW)
+        card = render_card(item, NOW)
         self.assertNotIn("<unsafe>", card)
         self.assertNotIn("steal()", card)
         self.assertLess(len(card), 3500)
@@ -127,7 +127,7 @@ class DescriptionTests(unittest.TestCase):
             self.assertEqual(deliver_digest(store, telegram, 123, NOW), 0)
         self.assertEqual(fetch.call_count, 5)
         self.assertEqual(store.profile(), profile)
-        self.assertTrue(all("Useful for" in payload["text"] for method, payload in telegram.calls
+        self.assertTrue(all("Use it for" in payload["text"] for method, payload in telegram.calls
                             if method == "sendMessage"))
         self.assertTrue(all(json.loads(row["payload"])["details"]
                             for row in store.deliveries("2026-12-07")))
@@ -211,8 +211,8 @@ Use it to collect GitHub issues each morning and draft a project status report.
     def test_old_cached_key_settings_do_not_render_as_a_use_case(self):
         item = replace(article(1), details="An agent that creates reusable skills from completed tasks.",
                        use_case="You can bring your own API keys per-tool whenever you want.")
-        card = render_card(item, "Matched", 1, NOW)
-        self.assertNotIn("Useful for", card)
+        card = render_card(item, NOW)
+        self.assertNotIn("Use it for", card)
         self.assertNotIn("API keys", card)
 
     def test_slogan_only_candidate_is_replaced_when_documentation_is_absent(self):

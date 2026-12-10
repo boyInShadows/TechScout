@@ -46,8 +46,16 @@ def check_channel(telegram, target, *, require_edit=False):
     return chat["id"]
 
 
+def separate_databases(private_path, channel_path):
+    if str(channel_path) != ":memory:" and str(private_path) != ":memory:":
+        public, private = Path(channel_path).resolve(), Path(private_path).resolve()
+        if public == private or (public.exists() and private.exists() and public.samefile(private)):
+            raise ValueError("Channel and private databases must use different files")
+
+
 def run_channel(args, telegram=None, owner=None):
     target = channel_target(args.channel)
+    separate_databases(args.db, args.channel_db)
     channel_id = None
     if args.command != "channel-preview":
         if args.command == "channel-pin-guide" and args.message_id <= 0:
@@ -63,16 +71,14 @@ def run_channel(args, telegram=None, owner=None):
                 raise ValueError("Telegram did not confirm the guide pin; inspect the channel")
             print("Selected guide pinned; no messages published.")
             return 0
-    if args.channel_db != ":memory:" and args.db != ":memory:":
-        public, private = Path(args.channel_db).resolve(), Path(args.db).resolve()
-        if public == private or (public.exists() and private.exists() and public.samefile(private)):
-            raise ValueError("Channel and private databases must use different files")
     now = datetime.now(timezone.utc)
     with closing(Store(args.channel_db)) as store:
         store.bind_channel()
         if channel_id is not None:
             store.bind_owner(owner)
             store.bind_channel(channel_id)
+        if args.command == "channel-digest" and store.get_meta("publishing_paused", "0") != "0":
+            raise ValueError("Channel publishing is paused; private delivery is unaffected")
         if args.command == "channel-preview" or not store.deliveries(tehran_day(now)):
             warnings = []
             items = collect(warnings.append)
@@ -85,9 +91,8 @@ def run_channel(args, telegram=None, owner=None):
         if args.command == "channel-preview":
             picks = prepare_digest(store.articles(), {}, store.seen(), now,
                                    lambda warning: print(warning, file=sys.stderr))
-            for slot, (item, kind) in enumerate(picks, 1):
-                label = "Core" if kind == "Matched" else kind
-                print(html.unescape(re.sub(r"<[^>]+>", "", render_card(item, label, slot, now))))
+            for item, _ in picks:
+                print(html.unescape(re.sub(r"<[^>]+>", "", render_card(item, now))))
                 print(item.url, "\n")
             print("Channel preview only: nothing sent and no deliveries reserved.")
         else:

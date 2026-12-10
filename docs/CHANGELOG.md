@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Added public /search and /latest links over bounded confirmed channel history, with literal
+  case-insensitive queries and no private profile/bookmark access. Explicit listener channel paths work.
+- Owner resumed channel publication: configured digest now runs separate private/public five-card
+  stages with independent retries and pause/no-repeat protection. VPS/timers remain inactive.
+- Redesigned cards to lead with the title, explanation and practical use case; removed visible batch
+  numbering, selection labels and duplicate topic text. Updated the five existing public posts in place.
+
 - Added owner-only private bookmarks: Save buttons, reply-to-card save/remove and paginated
   /saved lists. Versioned metadata survives reopen without changing schema, votes or delivery history.
 

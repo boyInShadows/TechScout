@@ -9,8 +9,8 @@ Checkpoint: 2026-12-11. This is the single current queue; statuses are **pending
   and add expandable local term notes. Daily target remains five English cards, 3 matched + 2 discovery.
 - Repository: owner pushed `e52f4c4` to GitHub `main`; verified remotely 2026-12-10. Subsequent work
   uses `development`; see the task log for commit/push verification. Owner merges into main.
-- Fresh bookmark checks: 133 tests, offline smoke and compilation pass on Windows/Python 3.14.0.
-  [Test evidence](artifacts/bookmarks-tests.txt), [tagged older cards](artifacts/tagged-backfill-preview.txt)
+- Fresh search/delivery/layout checks: 146 tests, offline smoke and compilation pass on Windows/Python 3.14.0.
+  [Test evidence](artifacts/search-coupled-tests.txt), [tagged older cards](artifacts/tagged-backfill-preview.txt)
   and the earlier [empty channel index](artifacts/archive-index-preview.txt) are local ignored
   artifacts. Real database hashes stayed unchanged during I03 previews (2026-12-10); I04 uses
   isolated fixture databases and fake Telegram only. Native owner-control review remains pending.
@@ -23,8 +23,11 @@ Checkpoint: 2026-12-11. This is the single current queue; statuses are **pending
 - Owner selected the existing ParsianStore VPS; host/reboot/restore acceptance remains unfinished.
 - 😐 Neutral is implemented with zero preference weight; all ten existing posts had their buttons
   refreshed without resending or changing local state. Owner confirmed Neutral saves in Telegram.
-- Owner chose a separate shared feed for @techScoutt. Posting rights and a real 122-item preview
-  are verified; first public publication is held at the owner's request. No channel posts sent.
+- Owner resumed @techScoutt publication and retained separate picks in the same digest run.
+  TECHSCOUT_CHANNEL_WITH_DIGEST=1 is saved in Windows user environment; listener refreshed.
+  First five public cards confirmed, private cards not repeated; rerun sent zero in both feeds.
+  Owner accepted the public posts and /latest + /search links. A follow-up removed visible numbering/
+  selection labels and refreshed those same five public messages without changing their links.
 
 ## Required tasks
 
@@ -35,7 +38,7 @@ Checkpoint: 2026-12-11. This is the single current queue; statuses are **pending
 | 3. Check VPS and reboot-safe secrets | blocked | Intended account has compatible Linux/Python/systemd, timezone data and outgoing source/Telegram access; token supplied without secret files and available after reboot, or the remaining manual recovery limitation explicitly resolved with the owner. | Owner selected ParsianStore and confirmed SSH also fails locally; they will check later. VPS work is waiting for the owner to resume after access is restored. No remote commands ran; do not keep retrying in the meantime. |
 | 4. Preserve and recover saved preferences | in progress | Consistent protected SQLite snapshot preserves owner binding, votes and delivery history; isolated restore verified before transfer; compatible rollback steps recorded. | Local snapshot and separate restore verified on 2026-12-10 with SQLite backup API, integrity/foreign-key checks and complete logical comparison. Backup has owner-only Windows access and is Git-ignored. Transfer and host-side restore verification wait for task 3; take a fresh snapshot if local state changes. |
 | 5. Deploy and accept daily operation | pending | One listener runs on the VPS; five cards arrive at 09:00 Asia/Tehran with the PC off; votes, no-repeat behavior, restart/reboot recovery and useful redacted logs checked on the actual host. | Complete tasks 3–4, follow the VPS runbook, then record live delivery and recovery evidence. |
-| 6. First shared-channel publication and schedule | pending | After owner approval, five channel posts confirmed, new-subscriber archive reviewed, rerun sends no duplicates; later test the separate 09:00 channel timer on the actual host. | Owner selected keep-preview-only on 2026-12-10. Do not publish or enable channel scheduling until they resume. Commands and templates are ready; refresh/review the preview before future publication. |
+| 6. First shared-channel publication and schedule | in progress | Five public posts confirmed; owner accepted archive/search/latest links and paired rerun sends zero duplicates. Actual 09:00 hosting still needs VPS acceptance. | Publication resumed 2026-12-11. Use the private digest timer for both stages when hosting resumes; do not enable a competing standalone channel timer. No VPS/timer activation yet. |
 
 ## Deferred scope
 
@@ -56,20 +59,21 @@ Checkpoint: 2026-12-11. This is the single current queue; statuses are **pending
 ## Approved improvement sequence
 
 Owner requested these one by one. [ideas.md](ideas.md) describes the scope; this is the only
-status queue. Existing publication and VPS holds remain in force.
+status queue. Public daily publication resumed; VPS work stays paused. Guide/index pinning and
+backfill imports remain separate future actions.
 
 | ID / improvement | Status | Acceptance / next action |
 | --- | --- | --- |
 | I01 Public welcome and guide | in progress | Guest start/help/archive opens the channel without profiles or private access; offline guide and permission-checked explicit pin command pass. Confirm native welcome; guide publication/pinning awaits task 6. |
 | I02 Selected backfill preview | done | Read-only offline preview and ordered selection IDs work; 10 real candidates reviewed with unchanged database hashes. No import or publication; those await owner approval/task 6 and later sending implementation. |
-| I03 Topic hashtags/index | done | Eight stable tags automatically render on new cards/previews. Public /topics and /index replies plus offline archive-preview use only confirmed public history. Real index correctly empty while posting is held; no posted/pinned index is auto-maintained. |
-| I04 Owner chat controls | done | Owner-only /preview, /publish, /pause, /resume and /status; exact reviewed cards, expiring single-use confirmation, disabled-by-default chat gate and persistent channel pause pass isolated checks. Native chat review pending; no public sends or hosting enabled. See [controls](owner-controls.md). |
+| I03 Topic hashtags/index | done | Eight stable tags render on new cards/previews. /topics, /index and offline archive-preview read confirmed public history; five real posts are now indexed. No posted/pinned index is auto-maintained. |
+| I04 Owner chat controls | done | Owner-only /preview, /publish, /pause, /resume and /status; exact reviewed cards, expiring single-use confirmation and persistent pause pass isolated checks. Manual chat-publication gate stays separate from paired digest. Native control review pending; no hosting enabled. See [controls](owner-controls.md). |
 | I05 Bookmarks | done | Owner-only Save button, /save, /saved PAGE and /unsave work with versioned private metadata; persistence, authorization, paging and unchanged votes/history verified. Owner accepted live save/list/removal on five fresh private posts. [Usage](bookmarks.md). |
-| I06 Search/latest | pending | Next authorized slice: find archived discoveries and correct channel links; define bounded search/results. |
-| I07 Filters | pending | Topic/source/platform choices change future private picks safely; next define settings/reset behavior. |
+| I06 Search/latest | done | /latest and literal case-insensitive /search return up to five links from the latest 500 confirmed public records. Owner accepted live posts and working links. Private data excluded; [scope](archive-search.md). |
+| I07 Filters | pending | Next authorized slice: topic/source/platform choices change future private picks safely; define settings/reset behavior. |
 | I08 Weekly best-of | pending | Reviewed short recap without noise; next choose owner selection versus popularity and preview. No recurring job yet. |
 | I09 Major releases | pending | Meaningful updates can revisit a project without ordinary repeats; next define release identity/evidence. |
-| I10 Clearer cards | pending | Purpose, supported example and honest cost/platform labels; next reproduce weak examples before changing extraction. |
+| I10 Clearer cards | in progress | Owner requested title-first layout without numbering/selection labels; renderer and five live public posts updated, duplicate topic line removed, use-case/facts/glossary retained. Source-backed purpose/example and cost/platform extraction improvements still pending; reproduce weak examples before changing extraction. |
 | I11 More sources | pending | Permitted free sources with outage handling; next select source feeds. Reddit/X access remains unresolved. |
 | I12 Community stats | pending | Aggregate popularity stays separate from personal taste; next define available anonymous metrics. |
 | I13 Subscriber profiles | pending | Separate preferences, onboarding/settings/unsubscribe and privacy; next clarify minimum multi-user scope before data changes. |

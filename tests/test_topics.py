@@ -18,7 +18,7 @@ class TopicTests(unittest.TestCase):
     def test_tags_are_stable_deduplicated_and_do_not_change_article_features(self):
         item = replace(article(1), topics=("automation", "ai", "ai", "unknown"))
         before = item.to_dict()
-        card = render_card(item, "Matched", 1, NOW)
+        card = render_card(item, NOW)
         self.assertIn("#AI #Automation", card)
         self.assertEqual(card.count("#AI"), 1)
         self.assertNotIn("#unknown", card)

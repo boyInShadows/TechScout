@@ -16,8 +16,10 @@
 - Single-owner Telegram bot with an owner-operated public channel; preserve the confirmed intent
   in [the specification](docs/spec.md). Keep channel/private state, history and feedback separate;
   public publishing and recovery are described in [docs/channel.md](docs/channel.md).
-- Current holds: VPS work waits for the owner to restore access; first channel publication is
-  preview-only at the owner's request (2026-12-10). Do not publish or enable its timer until resumed.
+- Owner resumed channel publication on 2026-12-11: normal private digest also runs the separate
+  five-pick shared feed when TECHSCOUT_CHANNEL_WITH_DIGEST=1. Preserve independent state/learning,
+  durable no-repeat delivery and /pause. VPS work still waits for restored access; do not install
+  or enable timers, import old cards, pin guides/indexes or perform unrelated public edits.
 - Use [docs/pending.md](docs/pending.md) as the sole current task queue. The
   [plan](docs/plan.md) summarizes milestones; record notable changes in the established
   [docs/CHANGELOG.md](docs/CHANGELOG.md) and verification in [the task log](docs/task-log.md).
