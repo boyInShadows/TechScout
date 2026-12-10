@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Added owner-only private-chat channel preview/publish/pause/resume/status controls. Chat publishing
+  defaults to disabled; recent exact-card review and expiring single-use confirmation are required.
+- Persisted channel pause now blocks CLI/timer delivery claims too. Private feedback remains active;
+  no public posts, listener deployment or scheduling enabled by this change.
+
 - Added stable automatic topic hashtags to new cards, public /topics and /index replies, and an
   offline archive index from confirmed channel posts. Private ratings and public history stay separate.
 - Documented runtime versus implemented features; no schedule, public posting or index pin activated.

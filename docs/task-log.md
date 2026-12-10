@@ -290,3 +290,30 @@
   when their digest/listener runs, but CI is not hosting, the 09:00 schedule is inactive, and index
   publication/backfill/guide pinning still need deliberate approval/actions. I04 owner chat controls
   is next. Existing publication and VPS holds are preserved.
+
+### I04 owner chat controls — 2026-12-11
+
+- Added owner-only /preview, /publish, /pause, /resume and /status to the configured private
+  listener. Both sender and private chat must match; guests/groups cannot access public control
+  state. Explicit listener --channel/--channel-db options are passed through to these controls.
+- Private preview freezes exact card text, current public plan/destination and a 15-minute
+  single-use confirmation. It makes no delivery reservations. Chat publication defaults to
+  disabled unless TECHSCOUT_CHAT_PUBLISH_ENABLED=1 is deliberately supplied after the owner
+  resumes public publication. /publish first shows /publish confirm CODE; no generic command posts.
+- Confirmation rechecks current channel permissions, destination, Tehran day, expiry and unchanged
+  daily plan. Approval consumption and reservation are atomic. Existing no-repeat/uncertain-send
+  protections remain; definite failures require a new review, uncertain sends need manual resolution.
+- Persistent channel pause applies before planning and atomically on each delivery claim, including
+  channel CLI/timer sends; it survives reopen. Resume clears approval and sends/schedules nothing.
+  The listener is sequential, so an in-flight batch finishes before its queued /pause is processed.
+  Private votes/history are preserved; public pause does not stop private delivery.
+- Test-first import failed before implementation (docs/artifacts/controls-red.txt). All 126 tests
+  pass with warnings as errors, offline smoke and compilation on Windows/Python 3.14. Evidence:
+  docs/artifacts/controls-tests.txt, controls-demo.txt and owner-controls-demo.txt. Fifteen new
+  checks use isolated real SQLite and fake Telegram: authorization, default gate, replay/expiry,
+  exact reviewed output, changed permissions/destination/plan, cross-process pause, error recovery,
+  preserved private state and actual CLI-listener routing. Graph freshness gaps required source
+  reads; no complete graph audit claimed. No dependencies or database schema migration added.
+- Live Telegram commands are not yet owner-accepted; no real messages, public publication/pins,
+  environment changes, listener startup, timer activation or VPS calls performed. Both holds remain.
+  Updated setup/channel/automation documentation and the canonical queue; next is I05 owner bookmarks.

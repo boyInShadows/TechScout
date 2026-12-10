@@ -98,6 +98,10 @@ It also keeps the post in no-repeat history. Leave the listener running while ta
 
 Your PC is only for this first check. [Move to the VPS](vps.md) for daily delivery while it is off.
 
+If the shared channel is configured, send `/status` for its local state or `/preview` for a private
+review of its proposed cards. [Owner controls](owner-controls.md) explains `/publish`, `/pause`
+and `/resume`. Publishing remains disabled by default; no command here starts daily scheduling.
+
 ## If a send is uncertain
 
 A timeout can happen after Telegram already accepted a card. The bot stops rather than guessing

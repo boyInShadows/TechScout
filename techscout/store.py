@@ -129,10 +129,13 @@ class Store:
                                "ON a.id=d.article_id WHERE d.day=? ORDER BY d.slot", (day,))
         return [dict(row) for row in rows]
 
-    def claim(self, day, slot):
+    def claim(self, day, slot, *, channel=False):
         with self.db:
             result = self.db.execute("UPDATE deliveries SET state='sending' "
-                                     "WHERE day=? AND slot=? AND state='queued'", (day, slot))
+                                     "WHERE day=? AND slot=? AND state='queued' AND "
+                                     "(?=0 OR NOT EXISTS(SELECT 1 FROM metadata "
+                                     "WHERE key='publishing_paused' AND value!='0'))",
+                                     (day, slot, int(channel)))
         return result.rowcount == 1
 
     def finish(self, day, slot, state, message_id=None):

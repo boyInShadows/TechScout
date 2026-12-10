@@ -29,6 +29,11 @@ New cards automatically get topic hashtags. Use `/topics` or `/index ai` in the 
 listener runs, or `python -m techscout archive-preview` for a read-only channel index.
 [What is automatic and what is still held?](docs/automation.md)
 
+[Owner chat controls](docs/owner-controls.md): `/preview`, `/publish`, `/pause`, `/resume` and
+`/status` operate the shared channel from your private bot chat while the listener runs. Publishing
+requires a recent preview, explicit confirmation and operator enablement; it remains disabled.
+Pause persists across restarts and also blocks channel CLI/timer delivery. Nothing is scheduled.
+
 ## Try it without a bot
 
 Python 3.11 or newer is required. There is nothing to install.

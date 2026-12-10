@@ -22,6 +22,7 @@ from .store import Store
 from .welcome import channel_guide
 from .backfill import preview_backfill
 from .archive import preview_archive
+from .controls import OwnerControls
 
 
 def get_owner():
@@ -123,7 +124,8 @@ def main(argv=None):
             if owner is not None:
                 store.bind_owner(owner)
             if args.command == "listen":
-                listen(store, telegram, owner)
+                controls = OwnerControls(store, telegram, owner, args.channel_db, args.channel)
+                listen(store, telegram, owner, controls=controls)
             elif args.command == "resolve":
                 store.resolve(args.day.isoformat(), args.slot, args.action)
                 resume = "channel-digest" if store.is_channel else "digest"

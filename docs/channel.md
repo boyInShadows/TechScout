@@ -60,6 +60,12 @@ selection, reserving/sending nothing; it needs no bot token and does not check l
 The bot needs channel **Post Messages** permission; explicit pinning also requires **Edit Messages**.
 Automatic publishing/pinning, editing and deletion are not enabled.
 
+[Owner chat controls](owner-controls.md) provide private `/preview`, `/publish`, `/pause`,
+`/resume` and `/status` while the listener runs. They use the configured separate channel state.
+Chat publishing defaults to disabled and requires operator enablement plus explicit confirmation
+of a current preview. A persisted pause blocks channel CLI/timer claims too; resume sends nothing.
+The existing first-publication hold remains. Status does not check the VPS or enable scheduling.
+
 `TECHSCOUT_CHANNEL_DB` or `--channel-db` selects public state (default `data/channel.sqlite3`).
 `TECHSCOUT_DB` / `--db` remains the private bot database. Both files must be separate. Channel
 state is marked public even during preview and bound to the confirmed numeric channel ID when

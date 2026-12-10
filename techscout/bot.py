@@ -88,13 +88,16 @@ def render_card(item, kind, slot, now, *, total=5):
     return card
 
 
-def deliver_digest(store, telegram, owner, now=None, *, pause=time.sleep, channel_id=None):
+def deliver_digest(store, telegram, owner, now=None, *, pause=time.sleep, channel_id=None,
+                   reviewed_cards=None):
     now = now or datetime.now(timezone.utc)
     day = tehran_day(now)
     if channel_id is None:
         store.require_private()
     else:
         store.bind_channel(channel_id)
+        if store.get_meta("publishing_paused", "0") != "0":
+            raise ValueError("Channel publishing is paused; use /resume before a fresh preview")
     store.bind_owner(owner)
     rows = store.deliveries(day)
     if not rows:
@@ -103,19 +106,22 @@ def deliver_digest(store, telegram, owner, now=None, *, pause=time.sleep, channe
         store.add_articles([item for item, _ in picks])
         rows = store.plan(day, picks)
     sent = 0
+    if reviewed_cards is not None and any(row["slot"] not in reviewed_cards for row in rows):
+        raise ValueError("Reviewed cards do not match the daily plan; obtain a fresh preview")
     for row in rows:
         if row["state"] == "sent":
             continue
         if row["state"] in ("sending", "uncertain"):
             raise ValueError(f"Delivery {day}/{row['slot']} is uncertain; inspect Telegram "
                              "and resolve it before retrying (see docs/setup.md)")
-        if not store.claim(day, row["slot"]):
-            raise ValueError("Another digest process claimed this delivery; stopping")
+        if not store.claim(day, row["slot"], channel=channel_id is not None):
+            raise ValueError("Another process claimed this delivery or channel publishing is paused; stopping")
         item = Article.from_dict(json.loads(row["payload"]))
         try:
             kind = "Core" if channel_id is not None and row["kind"] == "Matched" else row["kind"]
             payload = {"chat_id": owner if channel_id is None else channel_id,
-                       "text": render_card(item, kind, row["slot"], now),
+                       "text": (reviewed_cards[row["slot"]] if reviewed_cards is not None
+                                else render_card(item, kind, row["slot"], now)),
                        "parse_mode": "HTML", "link_preview_options": {"is_disabled": True}}
             if channel_id is None:
                 payload["reply_markup"] = keyboard(item.id)
@@ -143,7 +149,7 @@ def owner_message(message, owner):
             and isinstance(sender, dict) and sender.get("id") == owner)
 
 
-def handle_update(update, store, telegram, owner):
+def handle_update(update, store, telegram, owner, *, controls=None):
     if not isinstance(update, dict) or store.is_channel:
         return
     callback = update.get("callback_query")
@@ -206,16 +212,20 @@ def handle_update(update, store, telegram, owner):
         if command in ("/start", "/help") and welcome:
             telegram.call("sendMessage", chat_id=user, **welcome)
         return
+    if controls is not None and controls.handle(message):
+        return
     if command in ("/start", "/help"):
         telegram.call("sendMessage", chat_id=owner, text=(
             "TechScout is ready. Each day at 9 AM Tehran time: 3 matched picks and 2 discoveries. "
             "Tap 👍 Like, 😐 Neutral or 👎 Dislike. Neutral clears an earlier vote without "
             "counting for or against the topic. You can change your vote; repeated taps count once. "
             "Unrated cards stay neutral. "
-            "Daily delivery requires the VPS timer to be enabled."))
+            "Daily delivery requires the VPS timer to be enabled. "
+            "Owner channel controls: /preview, /publish, /pause, /resume, /status. "
+            "Preview is private; publishing requires explicit confirmation and operator enablement."))
 
 
-def listen(store, telegram, owner):
+def listen(store, telegram, owner, *, controls=None):
     store.require_private()
     store.bind_owner(owner)
     webhook = telegram.call("getWebhookInfo")
@@ -234,7 +244,7 @@ def listen(store, telegram, owner):
                     continue
                 if update["update_id"] < int(store.get_meta("offset", "0")):
                     continue
-                handle_update(update, store, telegram, owner)
+                handle_update(update, store, telegram, owner, controls=controls)
                 store.set_meta("offset", update["update_id"] + 1)
         except RemoteError as error:
             print(f"Listener: {error}; retrying in {error.retry_after}s", flush=True)
