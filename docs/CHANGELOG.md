@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Verified a protected SQLite backup and isolated restore before VPS migration; documented recovery
+  checks and rollback limits. Server transfer remains pending SSH access.
 - Added credential-free GitHub CI for regression tests, offline smoke and compilation on Linux
   and Windows/Python 3.11 and 3.14; actions are pinned and repository permissions are read-only.
 - Owner accepted the updated Telegram cards: useful descriptions, expandable definitions and

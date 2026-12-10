@@ -12,17 +12,19 @@ Checkpoint: 2026-12-10. This is the single current queue; statuses are **pending
 - Fresh checks: 68 tests, offline smoke and compilation pass on Windows/Python 3.14.0.
   [Test evidence](artifacts/status-2026-12-10-tests.txt) and
   [smoke evidence](artifacts/status-2026-12-10-demo.txt) are local ignored artifacts.
-- Native Telegram acceptance passed by owner confirmation today. CI workflow is prepared;
-  its hosted run and VPS/reboot/restore acceptance remain to verify.
+- Native Telegram acceptance passed by owner confirmation today. Development commit `db8e141`
+  is pushed; [CI run 1](https://github.com/boyInShadows/TechScout/actions/runs/48578499316)
+  passed all four Linux/Windows, Python 3.11/3.14 jobs. Main remains owner-controlled.
+- Owner selected the existing ParsianStore VPS; host/reboot/restore acceptance remains unfinished.
 
 ## Required tasks
 
 | Priority / task | Status | Observable acceptance | Next concrete action |
 | --- | --- | --- | --- |
 | 1. Review final cards in Telegram | done | Five new cards delivered using the normal no-repeat path; owner confirmed useful explanations, expanding term notes and Saved feedback on 2026-12-10. | Preserve this accepted behavior during later checks. |
-| 2. Add CI quality gates | in progress | Existing test suite, offline smoke and compilation run automatically for development/main pushes and main pull requests; required failures resolved before merge. Linux/Windows with Python 3.11/3.14 checked. | Review and push the minimal workflow to development, then verify all hosted jobs. |
-| 3. Check VPS and reboot-safe secrets | pending | Intended account has compatible Linux/Python/systemd, timezone data and outgoing source/Telegram access; token supplied without secret files and available after reboot, or the remaining manual recovery limitation explicitly resolved with the owner. | Confirm intended VPS OS/account, inspect prerequisites, and choose a secret-injection approach compatible with the host and shared policy. No VPS access performed yet. |
-| 4. Preserve and recover saved preferences | pending | Consistent protected SQLite snapshot preserves owner binding, votes and delivery history; isolated restore verified before transfer; compatible rollback steps recorded. | After host selection, plan a stopped-process snapshot and test restore; transfer state separately from source. Never upload private state to GitHub or shadowBrain. |
+| 2. Add CI quality gates | done | Development push triggered CI run 1: tests, smoke and compilation passed on all four Linux/Windows, Python 3.11/3.14 combinations. | Owner reviews passing checks before main merges; main protection is not configured. |
+| 3. Check VPS and reboot-safe secrets | blocked | Intended account has compatible Linux/Python/systemd, timezone data and outgoing source/Telegram access; token supplied without secret files and available after reboot, or the remaining manual recovery limitation explicitly resolved with the owner. | Owner selected ParsianStore. Two strict-host-key, noninteractive connections timed out during SSH banner exchange, before login; owner checks whether `ssh parsianstore` works locally. No remote commands ran. Resume prerequisites and secret strategy after access is available. |
+| 4. Preserve and recover saved preferences | in progress | Consistent protected SQLite snapshot preserves owner binding, votes and delivery history; isolated restore verified before transfer; compatible rollback steps recorded. | Local snapshot and separate restore verified on 2026-12-10 with SQLite backup API, integrity/foreign-key checks and complete logical comparison. Backup has owner-only Windows access and is Git-ignored. Transfer and host-side restore verification wait for task 3; take a fresh snapshot if local state changes. |
 | 5. Deploy and accept daily operation | pending | One listener runs on the VPS; five cards arrive at 09:00 Asia/Tehran with the PC off; votes, no-repeat behavior, restart/reboot recovery and useful redacted logs checked on the actual host. | Complete tasks 3–4, follow the VPS runbook, then record live delivery and recovery evidence. |
 
 ## Deferred scope

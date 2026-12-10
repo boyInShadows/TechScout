@@ -90,14 +90,36 @@ review/retry, and an ambiguous send needs the documented manual resolution.
 ## Updates, backup, and stopping
 
 Keep `~/.local/share/techscout/` out of GitHub. It holds the owner ID, votes, source metadata, update
-cursor, and no-repeat history; it holds no bot token. Stop both units before copying the SQLite
-database and its WAL files for a consistent backup. Protect backups like the state directory.
+cursor, and no-repeat history; it holds no bot token. Prefer Python's
+[SQLite backup API](https://docs.python.org/3/library/sqlite3.html#sqlite3.Connection.backup)
+to create a consistent standalone snapshot, including committed WAL content. Do not copy only
+the live database file. Stop the listener, timer and digest before the final migration snapshot
+so feedback and delivery state cannot change during the move. Protect backups like the state directory.
 Removing state or reverting to an old backup can cause repeats and lose recent votes.
 
 ```bash
 systemctl --user disable --now techscout-listener.service techscout-digest.timer
 systemctl --user stop techscout-digest.service
 ```
+
+Before transferring state, restore the snapshot to a separate database, require `PRAGMA integrity_check`
+to return `ok`, require no `PRAGMA foreign_key_check` rows, and compare the complete logical contents
+with the snapshot. Verify the owner binding, saved votes and delivery history without printing IDs
+or rows. The target state directory must have mode 700 and its files mode 600 under the service
+account. Keep any existing target state until recovery is proven; never overwrite it with an empty
+database. Do not run local and VPS listeners at the same time.
+
+For rollback, stop the units first and prefer reverting code while retaining the current database
+when its format is compatible. Before a format change, keep a verified snapshot and its compatible
+code revision. Restore an older state only deliberately after checking subsequent deliveries and
+votes: it can lose new feedback and cause repeats. Test recovery in isolation before touching the
+active database. Actual VPS transfer/rollback has not been exercised yet.
+
+Local checkpoint 2026-12-10: a protected snapshot and separate restore passed integrity, foreign-key
+and complete logical comparisons. Both are under ignored `data/backups/20261210-185208/` with
+current-Windows-user-only access. The live database was opened read-only for backup. This is a
+local recovery checkpoint, not a transfer; take a fresh one if votes or deliveries change. Retain
+it through migration acceptance; it is not automatically rotated, uploaded or deleted.
 
 Stopping leaves state intact. To resume, restore the environment and enable the units again.
 To remove the bot's stored personal data, stop it, remove only its verified state database and

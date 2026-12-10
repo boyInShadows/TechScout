@@ -163,3 +163,23 @@
   ci-2026-12-10-tests.txt and ci-2026-12-10-demo.txt. Hosted execution remains to verify after push.
   Main is currently unprotected; owner must review checks before merging. No automatic merge or
   branch-protection change is implied. VPS details requested before host operations.
+- Pushed db8e141 to development. [CI run 1](https://github.com/boyInShadows/TechScout/actions/runs/48578499316)
+  completed successfully: all four Linux/Windows with Python 3.11/3.14 jobs passed. The GitHub
+  connector supports reads here; publication used the existing authenticated Git transport.
+  Main remains at the owner's bootstrap commit. Stopped the temporary local listener after
+  acceptance; no background test listener remains.
+- Owner selected the existing ParsianStore VPS. Retrieved its saved SSH alias and relevant
+  vault access notes; remote checks use strict host-key verification and noninteractive auth.
+  No new password/key entry, credential copying or server policy change is part of these checks.
+- Two bounded attempts to the saved ParsianStore alias timed out during SSH banner exchange,
+  before authentication or remote command execution. Owner asked to check `ssh parsianstore`
+  locally. No server services, SSH configuration, firewall, users or credentials changed.
+- Prepared a recovery checkpoint while awaiting connectivity: SQLite backup API read the existing
+  database in read-only mode into a new snapshot, then restored that snapshot to a second isolated
+  database. Full logical contents matched source/snapshot/restore; integrity and foreign-key
+  checks passed. Preserved 320 articles, five votes, two metadata rows and ten deliveries without
+  logging personal rows. Verified backup directory/files allow only the current Windows user;
+  location data/backups/20261210-185208 is Git-ignored. No original data overwritten or removed.
+- Recorded compatible rollback and migration instructions. Local backup is complete; transfer,
+  VPS restore, reboot-secret strategy and actual 09:00 delivery remain unverified. A new snapshot
+  is needed if local votes/deliveries change after this checkpoint.

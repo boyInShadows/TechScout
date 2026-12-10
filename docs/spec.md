@@ -93,8 +93,9 @@ Selected documentation enriches their descriptions; local glossary notes explain
 SQLite records the daily plan and delivery state before Telegram sends. The separate polling listener
 validates owner callbacks, updates votes and persists its cursor. Details: [runtime decision](decisions/0001-single-owner-runtime.md).
 
-Windows/Python 3.14.0: 68 tests, offline smoke and compilation verified 2026-12-10. Python 3.11+
-is the intended minimum; other versions and the actual Linux/systemd host await compatibility checks.
+Windows/Python 3.14.0: 68 tests, offline smoke and compilation verified 2026-12-10. Hosted CI also
+passed on Linux/Windows with Python 3.11 and 3.14 (commit db8e141). Python 3.11+ is the intended
+minimum; other interpreter versions and the actual Linux/systemd host await compatibility checks.
 There are no runtime dependencies to install or lock; run directly from the source checkout.
 
 ## Configuration and personal data
