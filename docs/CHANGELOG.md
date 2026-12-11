@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Added owner-only topic/source/platform-mention filters for new private batches and previews.
+  Settings persist with explicit review/reset; ratings, bookmarks and queued plans are preserved.
+  Restrictive filters fail clearly instead of inserting unrelated filler; channel selection stays independent.
+
 - Added public /search and /latest links over bounded confirmed channel history, with literal
   case-insensitive queries and no private profile/bookmark access. Explicit listener channel paths work.
 - Owner resumed channel publication: configured digest now runs separate private/public five-card

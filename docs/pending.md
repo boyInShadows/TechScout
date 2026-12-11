@@ -9,8 +9,8 @@ Checkpoint: 2026-12-11. This is the single current queue; statuses are **pending
   and add expandable local term notes. Daily target remains five English cards, 3 matched + 2 discovery.
 - Repository: owner pushed `e52f4c4` to GitHub `main`; verified remotely 2026-12-10. Subsequent work
   uses `development`; see the task log for commit/push verification. Owner merges into main.
-- Fresh search/delivery/layout checks: 146 tests, offline smoke and compilation pass on Windows/Python 3.14.0.
-  [Test evidence](artifacts/search-coupled-tests.txt), [tagged older cards](artifacts/tagged-backfill-preview.txt)
+- Fresh private-filter checks: 154 tests, offline smoke and compilation pass on Windows/Python 3.14.0.
+  [Test evidence](artifacts/filters-tests.txt), [tagged older cards](artifacts/tagged-backfill-preview.txt)
   and the earlier [empty channel index](artifacts/archive-index-preview.txt) are local ignored
   artifacts. Real database hashes stayed unchanged during I03 previews (2026-12-10); I04 uses
   isolated fixture databases and fake Telegram only. Native owner-control review remains pending.
@@ -70,8 +70,8 @@ backfill imports remain separate future actions.
 | I04 Owner chat controls | done | Owner-only /preview, /publish, /pause, /resume and /status; exact reviewed cards, expiring single-use confirmation and persistent pause pass isolated checks. Manual chat-publication gate stays separate from paired digest. Native control review pending; no hosting enabled. See [controls](owner-controls.md). |
 | I05 Bookmarks | done | Owner-only Save button, /save, /saved PAGE and /unsave work with versioned private metadata; persistence, authorization, paging and unchanged votes/history verified. Owner accepted live save/list/removal on five fresh private posts. [Usage](bookmarks.md). |
 | I06 Search/latest | done | /latest and literal case-insensitive /search return up to five links from the latest 500 confirmed public records. Owner accepted live posts and working links. Private data excluded; [scope](archive-search.md). |
-| I07 Filters | pending | Next authorized slice: topic/source/platform choices change future private picks safely; define settings/reset behavior. |
-| I08 Weekly best-of | pending | Reviewed short recap without noise; next choose owner selection versus popularity and preview. No recurring job yet. |
+| I07 Filters | done | Owner-only /filters and /filter topics/sources/platforms/reset persist private settings. New private batches/previews enforce them; queued plans, learned preferences, bookmarks and shared selection preserved. Platform mentions heuristic, native acceptance pending. See [filters](filters.md). |
+| I08 Weekly best-of | pending | Next ordered slice: reviewed short recap without noise; choose owner selection versus popularity and preview. No recurring job yet. |
 | I09 Major releases | pending | Meaningful updates can revisit a project without ordinary repeats; next define release identity/evidence. |
 | I10 Clearer cards | in progress | Owner requested title-first layout without numbering/selection labels; renderer and five live public posts updated, duplicate topic line removed, use-case/facts/glossary retained. Source-backed purpose/example and cost/platform extraction improvements still pending; reproduce weak examples before changing extraction. |
 | I11 More sources | pending | Permitted free sources with outage handling; next select source feeds. Reddit/X access remains unresolved. |

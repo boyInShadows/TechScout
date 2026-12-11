@@ -17,6 +17,7 @@ from .topics import TOPICS, topic_tags
 from .archive import archive_text
 from .sources import plain_text
 from .bookmarks import bookmark_reply
+from .filters import filter_reply, private_items
 
 
 class Telegram:
@@ -102,7 +103,8 @@ def deliver_digest(store, telegram, owner, now=None, *, pause=time.sleep, channe
     rows = store.deliveries(day)
     if not rows:
         profile = store.profile() if channel_id is None else {}
-        picks = prepare_digest(store.articles(), profile, store.seen(), now)
+        items = private_items(store) if channel_id is None else store.articles()
+        picks = prepare_digest(items, profile, store.seen(), now)
         store.add_articles([item for item, _ in picks])
         rows = store.plan(day, picks)
     sent = 0
@@ -229,6 +231,16 @@ def handle_update(update, store, telegram, owner, *, controls=None, channel_db=N
         if command in ("/start", "/help") and welcome:
             telegram.call("sendMessage", chat_id=user, **welcome)
         return
+    if command in ("/filters", "/filter"):
+        try:
+            reply = filter_reply(text, store)
+        except ValueError as error:
+            reply = str(error)
+        except (sqlite3.Error, OSError):
+            reply = "Filter settings unavailable. Check the local database and permissions."
+        telegram.call("sendMessage", chat_id=owner, text=reply,
+                      link_preview_options={"is_disabled": True})
+        return
     if command in ("/save", "/saved", "/unsave"):
         try:
             reply = bookmark_reply(message, store)
@@ -251,7 +263,7 @@ def handle_update(update, store, telegram, owner, *, controls=None, channel_db=N
             "Daily delivery requires the VPS timer to be enabled. "
             "Owner channel controls: /preview, /publish, /pause, /resume, /status. "
             "Preview is private; manual chat publishing needs confirmation and operator enablement. "
-            "Archive: /latest or /search WORDS. "
+            "Archive: /latest or /search WORDS. Private filters: /filters or /filter reset. "
             "Bookmarks: tap 🔖 Save or reply /save to a personal card; /saved lists bookmarks, "
             "/unsave removes one. Saving does not change ratings."))
 

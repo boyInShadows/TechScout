@@ -386,3 +386,26 @@
   uses one private digest timer for both stages with matching public-state path. Latest backup
   predates public deliveries and must be refreshed before migration. Next ordered slice: I07 filters;
   I10 source-detail/compatibility work remains open despite the completed layout change.
+
+### I07 private recommendation filters — 2026-12-11
+
+- Added owner-only /filters review and /filter topics/sources/platforms/reset. Categories combine
+  with AND, values within each category with OR. Fixed allowlists and case-insensitive parsing
+  reject invalid settings before mutation. Platform matching uses explicit source-text mentions,
+  not verified compatibility; unknowns are excluded when a platform filter is active.
+- Versioned private_filters_v1 metadata persists atomically without schema change or default writes.
+  Reset clears only explicit filters and can recover malformed filter metadata. Private preview
+  and new private delivery plans enforce filters, including discoveries; queued plans retain their
+  original picks. Restrictive filters fail before reservations instead of using unrelated filler.
+  Public selection ignores private filters; paired command still stops if its private stage fails.
+- Eight new tests cover combined filters, discovery enforcement, guest/group/forged-chat rejection,
+  invalid values, persistence/corruption/reset, unchanged votes/bookmarks/history, restrictive
+  failure, queued-plan stability, private CLI preview and public isolation. All 154 tests pass with
+  warnings as errors, offline smoke and compilation. Evidence: docs/artifacts/filters-red.txt,
+  filters-focused.txt, filters-tests.txt and filters-demo.txt. Graph freshness gaps required direct
+  source reads. No new dependencies, source requests, compatibility claims or subscriber data.
+- No digest, public posts, timer changes or VPS calls performed for this slice. Native filter
+  command acceptance remains pending. Replaced only the known local listener with the updated
+  process; no settings changed on startup, and the error log was empty at verification.
+  Documentation/queue updated; next ordered slice is I08
+  reviewed weekly best-of, whose definition must be settled before any recurring publishing job.

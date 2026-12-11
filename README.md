@@ -44,6 +44,10 @@ Pause persists across restarts and also blocks channel CLI/timer delivery. Nothi
 list saved finds or `/unsave ID` to remove one. Reply `/save` or `/unsave` to older personal
 cards too. Bookmarks persist separately from ratings and never change your recommendations.
 
+[Private filters](docs/filters.md): `/filters` shows settings; `/filter topics ai,automation`,
+`/filter sources github` and `/filter platforms windows,web` narrow future private picks.
+`/filter reset` clears filters only. Platform mentions are not verified compatibility.
+
 ## Try it without a bot
 
 Python 3.11 or newer is required. There is nothing to install.

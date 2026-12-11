@@ -23,6 +23,7 @@ from .welcome import channel_guide
 from .backfill import preview_backfill
 from .archive import preview_archive
 from .controls import OwnerControls
+from .filters import private_items
 
 
 def get_owner():
@@ -157,7 +158,7 @@ def main(argv=None):
                     store.add_articles(items)
                     print(f"Collected {len(items)} public items; {len(warnings)} source warnings.")
                 if args.command == "preview":
-                    picks = prepare_digest(store.articles(), store.profile(), store.seen(), now,
+                    picks = prepare_digest(private_items(store), store.profile(), store.seen(), now,
                                            lambda warning: print(warning, file=sys.stderr))
                     for item, _ in picks:
                         print(html.unescape(re.sub(r"<[^>]+>", "", render_card(item, now))))
