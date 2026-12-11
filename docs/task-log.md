@@ -409,3 +409,32 @@
   process; no settings changed on startup, and the error log was empty at verification.
   Documentation/queue updated; next ordered slice is I08
   reviewed weekly best-of, whose definition must be settled before any recurring publishing job.
+
+### Filter reply clarification, duplicate polling and I08 weekly review — 2026-12-11
+
+- Owner reported full all/all/all filter replies and repeated HTTP 409 in their terminal listener.
+  Read-only state inspection confirmed unrestricted filters, consistent with reset/default state;
+  this does not demonstrate failed save commands. Replaced repeated full help with distinct short
+  saved/reset acknowledgements, compact /filters state, and /filter help for choices. Send commands
+  separately; reset intentionally clears previous explicit filters, never ratings/bookmarks.
+- Process inspection confirmed the agent-started hidden listener and the owner's terminal copy
+  were both running. Stopped only the known agent-owned process; left the terminal copy alone.
+  No new hidden listener was started. Preserve numeric HTTP/body status without secret/error-body
+  exposure; getUpdates 409 now stops with a clear duplicate/webhook action and no retry/cursor advance.
+  Transient network retries remain. Owner must restart their one existing terminal listener to
+  load updated code. Added the single-listener rule to AGENTS and setup troubleshooting.
+- Added owner /weekly [IDs] and offline weekly-preview [IDs]: at most five confirmed public posts
+  from seven inclusive Tehran dates, bounded to 500 records. Default newest-first shortlist, owner
+  editorial selection rather than community popularity or private preferences. Ordered selection,
+  original bound-channel links and compact source descriptions support review. Missing/empty
+  history is honest; corrupt/unbound/private/uncertain/skipped records cannot form a recap.
+- I08 review preview is complete; actual public recap publishing and recurrence remain a separate
+  future action, with no scheduled job or automatic send. Public daily paired delivery is unchanged.
+  No live messages, digest, source collection, saved settings change, pins or VPS work performed.
+- All 164 tests, warnings-as-errors, offline smoke and compilation pass. Added HTTP/body conflict,
+  no-retry/cursor, filter-message and weekly read-only/privacy/selection/window/Unicode/corruption
+  checks. Test-first evidence: docs/artifacts/conflict-red.txt and weekly-red.txt; final evidence:
+  weekly-conflict-tests.txt and weekly-conflict-demo.txt. Graph coverage freshness was incomplete;
+  affected source read directly. Native updated filter/weekly acceptance remains pending.
+- Next ordered slice: I09 meaningful-release tracking; VPS hold remains. User-terminal ownership
+  must be respected: request its restart, never add a competing hidden polling process.

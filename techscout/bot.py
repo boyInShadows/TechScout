@@ -18,6 +18,7 @@ from .archive import archive_text
 from .sources import plain_text
 from .bookmarks import bookmark_reply
 from .filters import filter_reply, private_items
+from .weekly import weekly_text
 
 
 class Telegram:
@@ -44,7 +45,7 @@ class Telegram:
                 delay = parameters.get("retry_after", 10) if isinstance(parameters, dict) else 10
                 delay = max(1, min(3600, delay)) if type(delay) is int else 10
                 raise RemoteError(f"Telegram rejected {method} (code {code})",
-                                  definite=True, retry_after=delay)
+                                  definite=True, retry_after=delay, status_code=code)
             return response["result"]
         except (ValueError, KeyError, UnicodeError):
             raise RemoteError("Telegram returned an invalid response") from None
@@ -231,6 +232,15 @@ def handle_update(update, store, telegram, owner, *, controls=None, channel_db=N
         if command in ("/start", "/help") and welcome:
             telegram.call("sendMessage", chat_id=user, **welcome)
         return
+    if command == "/weekly":
+        try:
+            reply = weekly_text(channel_db or os.environ.get("TECHSCOUT_CHANNEL_DB", "data/channel.sqlite3"),
+                                text.split()[1:])
+        except (ValueError, KeyError, TypeError, AttributeError, sqlite3.Error, OSError):
+            reply = "Weekly preview unavailable. Use /weekly, then up to five candidate IDs from that draft."
+        telegram.call("sendMessage", chat_id=owner, text=reply,
+                      link_preview_options={"is_disabled": True})
+        return
     if command in ("/filters", "/filter"):
         try:
             reply = filter_reply(text, store)
@@ -263,7 +273,7 @@ def handle_update(update, store, telegram, owner, *, controls=None, channel_db=N
             "Daily delivery requires the VPS timer to be enabled. "
             "Owner channel controls: /preview, /publish, /pause, /resume, /status. "
             "Preview is private; manual chat publishing needs confirmation and operator enablement. "
-            "Archive: /latest or /search WORDS. Private filters: /filters or /filter reset. "
+            "Archive: /latest or /search WORDS. Weekly draft: /weekly. Private filters: /filters or /filter reset. "
             "Bookmarks: tap 🔖 Save or reply /save to a personal card; /saved lists bookmarks, "
             "/unsave removes one. Saving does not change ratings."))
 
@@ -290,5 +300,8 @@ def listen(store, telegram, owner, *, controls=None, channel_db=None):
                 handle_update(update, store, telegram, owner, controls=controls, channel_db=channel_db)
                 store.set_meta("offset", update["update_id"] + 1)
         except RemoteError as error:
+            if error.status_code == 409:
+                raise ValueError("Conflict: another listener is using this bot, or a webhook was enabled. "
+                                 "Stop the other copy, then restart this one. Polling stopped; no automatic retry.") from None
             print(f"Listener: {error}; retrying in {error.retry_after}s", flush=True)
             time.sleep(error.retry_after)

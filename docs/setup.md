@@ -108,6 +108,16 @@ and `/resume`. Publishing remains disabled by default; no command here starts da
 
 ## If a send is uncertain
 
+If the listener reports **HTTP 409**, another polling process may be using the same bot, or a
+webhook may have been enabled. Keep one listener. A hidden copy started by an agent can conflict
+with `python -m techscout listen` in your terminal; stop the extra copy, not both repeatedly.
+Current code stops on 409 with a clear message instead of retrying endlessly. Older code retried
+after 10 seconds, in addition to the time spent waiting on the long-poll request. Other transient
+network failures still retry. See [Telegram update methods](https://core.telegram.org/bots/api#getupdates).
+
+After code updates, press Ctrl+C in the existing listener terminal and run
+`python -m techscout listen` again once. Do not open a second listener window.
+
 A timeout can happen after Telegram already accepted a card. The bot stops rather than guessing
 and duplicating it. Its error gives the Tehran date and slot, for example `2026-12-07/2`.
 Stop the digest process, check that card in Telegram, then choose deliberately:

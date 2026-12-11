@@ -1,6 +1,7 @@
 # Private recommendation filters
 
-Use `/filters` to inspect settings and available values. Examples:
+Use `/filters` for current settings, and `/filter help` for available values. Each change has a
+short acknowledgement; reset explicitly says all categories are unrestricted. Examples:
 
 ```text
 /filter topics ai,automation

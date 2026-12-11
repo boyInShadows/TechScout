@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+- Added owner-reviewed weekly best-of drafts from confirmed public posts, with ordered selection,
+  original links and a seven-day window; no private preferences, publication or scheduling.
+- Shortened filter replies into distinct saved/reset acknowledgements and compact current settings;
+  available values moved to /filter help.
+- Preserve secret-safe HTTP status codes and stop polling on 409 conflicts with a useful action,
+  instead of retrying a duplicate listener forever. Keep one listener per bot.
+
 - Added owner-only topic/source/platform-mention filters for new private batches and previews.
   Settings persist with explicit review/reset; ratings, bookmarks and queued plans are preserved.
   Restrictive filters fail clearly instead of inserting unrelated filler; channel selection stays independent.

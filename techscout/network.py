@@ -11,10 +11,11 @@ ALLOWED_HOSTS = {"api.telegram.org", "api.github.com", "hnrss.org", "hacker-news
 
 
 class RemoteError(Exception):
-    def __init__(self, message, *, definite=False, retry_after=10):
+    def __init__(self, message, *, definite=False, retry_after=10, status_code=None):
         super().__init__(message)
         self.definite = definite
         self.retry_after = retry_after
+        self.status_code = status_code
 
 
 class NoRedirects(HTTPRedirectHandler):
@@ -49,7 +50,7 @@ def request(url, *, payload=None, headers=None, timeout=30):
         code = error.code
         error.close()
         raise RemoteError(f"Service returned HTTP {code}", definite=400 <= code < 500,
-                          retry_after=delay) from None
+                          retry_after=delay, status_code=code) from None
     except (URLError, TimeoutError, OSError):
         # Telegram embeds its token in the URL; never propagate the original exception.
         raise RemoteError("Service connection failed or timed out", retry_after=10) from None

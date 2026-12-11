@@ -65,6 +65,9 @@ def filter_reply(text, store):
     store.require_private()
     parts = text.split()
     command = parts[0].split('@')[0]
+    if command == '/filter' and parts[1:] == ['help']:
+        return 'Available:\n' + '\n'.join(f'{key}: {", ".join(values)}' for key, values in VALUES.items()) + \
+               '\nUse /filter topics ai,automation; /filter sources github; /filter platforms windows,web. '
     if command == '/filters':
         if len(parts) != 1:
             raise ValueError('Use /filters without arguments.')
@@ -92,11 +95,12 @@ def filter_reply(text, store):
             store.db.execute("INSERT INTO metadata VALUES ('private_filters_v1',?) "
                              'ON CONFLICT(key) DO UPDATE SET value=excluded.value',
                              (json.dumps({'version': 1, **settings}),))
-    lines = ['Private filters (channel unchanged):']
-    for key, allowed in VALUES.items():
-        lines.append(f'{key}: {", ".join(settings[key]) or "all"}\nAvailable: {", ".join(allowed)}')
-    lines.append('Use /filter topics ai,automation; /filter sources github; '
-                 '/filter platforms windows,web. Use all to clear one category or /filter reset '
-                 'to clear filters only. Applies to new batches, not existing reserved cards. '
-                 'Platform mentions are not verified compatibility.')
+        if reset:
+            return 'Filters reset — all topics, sources and platforms allowed. Votes and bookmarks kept.'
+        return f'Saved private {parts[1]}: {", ".join(values) or "all"}. Applies to new batches. Use /filters to review.'
+    lines = ['Your private filters:']
+    for key in VALUES:
+        lines.append(f'{key}: {", ".join(settings[key]) or "all (unrestricted)"}')
+    lines.append('Use /filter help for choices or /filter reset to clear filters only. '
+                 'Already planned cards stay unchanged. Platform mentions are not verified compatibility.')
     return '\n\n'.join(lines)

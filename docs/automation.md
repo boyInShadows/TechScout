@@ -18,7 +18,8 @@ do not host or schedule our Python program.
 | Owner chat controls | Handle /preview, /publish, /pause, /resume and /status | Requires listener. Publication gate defaults to disabled; enabled publishing needs a recent preview and explicit confirmation. Persistent channel pause applies to CLI/timer sends too. |
 | Owner bookmarks | Save personal cards and list/remove them | Requires listener; 🔖 Save, /save, /saved and /unsave. Saving adds no like/dislike weight. |
 | Private filters | Apply to newly planned private batches and previews | Owner /filters and /filter; queued batches unchanged, no shared-channel filtering. Platform mentions are heuristic. |
-| Remaining sequence I08–I16 | Not implemented yet (I10 layout portion complete) | Tracked in the canonical pending queue; no silent activation. |
+| Weekly best-of | Owner /weekly or offline weekly-preview produces a review draft | No recap publication or weekly timer. Public confirmed history only; owner selection, not popularity. |
+| Remaining sequence I09–I16 | Not implemented yet (I10 layout portion complete) | Tracked in the canonical pending queue; no silent activation. |
 
 For replies and rating buttons while this PC is on, keep this terminal running:
 

@@ -26,6 +26,8 @@
 - Python 3.11+, standard library only. Keep application modules in techscout/, tests in tests/,
   deployment templates in deploy/, and plans/logs/evidence in docs/.
 - Secrets come only from environment variables, never files, code, arguments, or logs.
+- Keep one listener per bot. Do not start a hidden listener alongside the owner's terminal copy;
+  after updates, ask the owner to restart that existing terminal rather than creating a duplicate.
 - No dependency installation or build step: run from the project root using Python 3.11+.
 - After a phase and before a push, run `python -W error -m unittest discover -s tests -v`,
   `python -m techscout demo`, and `python -W error -m compileall -q techscout tests`.

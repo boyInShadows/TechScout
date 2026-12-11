@@ -24,6 +24,7 @@ from .backfill import preview_backfill
 from .archive import preview_archive
 from .controls import OwnerControls
 from .filters import private_items
+from .weekly import preview_weekly
 
 
 def get_owner():
@@ -92,6 +93,8 @@ def main(argv=None):
     archive.add_argument("--limit", type=int, default=20, help="Maximum indexed posts, from 1 to 50")
     archive.add_argument("--search", help="Literal public archive search, 1–80 characters")
     archive.add_argument("--latest", action="store_true", help="Newest confirmed posts first")
+    weekly = commands.add_parser("weekly-preview", help="Review the weekly public shortlist offline; never posts")
+    weekly.add_argument("ids", nargs="*", help="Optional ordered selection of up to five candidate IDs")
     resolve = commands.add_parser("resolve", help="Manually resolve an uncertain delivery")
     resolve.add_argument("day", type=date.fromisoformat)
     resolve.add_argument("slot", type=int, choices=range(1, 6))
@@ -100,6 +103,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     try:
         coupled = False
+        if args.command == "weekly-preview":
+            return preview_weekly(args.channel_db, args.ids)
         if args.command == "digest":
             flag = os.environ.get("TECHSCOUT_CHANNEL_WITH_DIGEST", "0")
             if flag not in ("0", "1"):

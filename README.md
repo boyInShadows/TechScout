@@ -48,6 +48,10 @@ cards too. Bookmarks persist separately from ratings and never change your recom
 `/filter sources github` and `/filter platforms windows,web` narrow future private picks.
 `/filter reset` clears filters only. Platform mentions are not verified compatibility.
 
+[Weekly best-of draft](docs/weekly.md): owner `/weekly` reviews recent confirmed channel finds;
+`/weekly ID ID` refines the selection. Offline `weekly-preview` works without credentials.
+This step previews a recap; it does not post or activate a weekly schedule.
+
 ## Try it without a bot
 
 Python 3.11 or newer is required. There is nothing to install.
